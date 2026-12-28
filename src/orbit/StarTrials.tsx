@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import type { Lang } from '../types'
 import { controls, faults, simulate, trials as basicTrials, secretTrial, type Plan } from './trials'
@@ -77,7 +77,7 @@ export function StarTrials({ lang, reduce, cleared, onClear, startAt, bonus }: P
     return () => window.clearTimeout(timer)
   }, [playing, cursor, reduce, last])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!won || awarded.current || cleared & (1 << index)) return
     awarded.current = true
     onClear(index)

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { Biko, type Mood } from './Biko'
 import { Pip, type Expression } from './Pip'
@@ -180,7 +180,8 @@ export function App() {
     document.documentElement.lang = lang
     save('lang', lang)
   }, [lang])
-  useEffect(() => {
+  // Persist rewards before a player can see the success screen and reload.
+  useLayoutEffect(() => {
     save('slot', String(slot))
     setStorage(save('save' + slot, JSON.stringify(p)))
   }, [p, slot])

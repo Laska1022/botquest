@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '../types'
 import { Biko } from '../Biko'
 import { Icon } from '../Icon'
@@ -77,7 +77,7 @@ export function TeamFlight({ lang, reduce, cleared, onClear }: Props) {
     return () => window.clearTimeout(timer)
   }, [playing, cursor, last, reduce])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!won || (cleared | awarded.current) & (1 << index)) return
     awarded.current |= 1 << index
     onClear(index)

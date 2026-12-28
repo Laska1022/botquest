@@ -93,6 +93,8 @@ test('all five paired flights use separate plans, a handoff and a joint launch',
       await button(p, 'Ready').click()
     }
     await button(p, 'Fly together').click()
+    await expect(p.locator('.team-flight .orbit-win')).toBeVisible()
+    expect((await saved(p)).crew.team).toBe((1 << (i + 1)) - 1)
     if (i < 4) await button(p, 'Next flight').click()
   }
   await expect(p.locator('.team-flight')).toContainText('All five flights complete')
