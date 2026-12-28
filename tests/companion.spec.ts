@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { companionMessages as advice } from '../src/companionMessages'
+import { useTouchScreen } from './touch'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./')
@@ -55,12 +56,8 @@ test('Pip previews a working plan, gets out of the way on Run and celebrates com
 })
 
 test.describe('small screen with reduced motion', () => {
-  test.use({
-    viewport: { width: 360, height: 800 },
-    isMobile: true,
-    hasTouch: true,
-    contextOptions: { reducedMotion: 'reduce' },
-  })
+  useTouchScreen(360, 800)
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
   test('Pip leaves the mission readable and supports taps without motion', async ({ page }) => {
     const pip = page.locator('main.reduced .pipButton')
     await expect(pip).toBeInViewport({ ratio: 0.99 })

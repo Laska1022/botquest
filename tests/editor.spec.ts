@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { useTouchScreen } from './touch'
 
 const command = (page: Page, op: string) => page.locator('.bqe-palette button[data-op="' + op + '"]')
 const rows = (page: Page) => page.locator('.bqe-row')
@@ -76,7 +77,7 @@ test('checks Python input before applying edits and translates back to blocks', 
 })
 
 test.describe('small touch palette', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  useTouchScreen(390, 844)
   test('builds an if/else program with two sensors by tapping', async ({ page }) => {
     await page.goto('./')
     await page.locator('button.brand').tap()

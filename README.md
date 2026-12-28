@@ -2,6 +2,8 @@
 
 BIKO has crash-landed on a strange planet. Program the robot, find the ship parts and get home. BotQuest is an English and Russian programming adventure for ages 6–11. It runs locally in the browser with no accounts, network services, advertising or analytics.
 
+[Play BotQuest on GitHub Pages](https://laska1022.github.io/botquest/)
+
 ![First Steps on a desktop](docs/screenshots/desktop.png)
 
 [Watch Pip help BIKO](docs/screenshots/pip.mp4) · [Phone controls](docs/screenshots/phone.png) · [Crystal Valley in Russian](docs/screenshots/valley.png) · [Running a loop](docs/screenshots/loops.png)
@@ -43,9 +45,12 @@ Use the local address Vite prints. For the production bundle and offline support
 | `npm test` | Vitest engine, parser, editor, levels, builder and saves |
 | `npm run validate:levels` | Every campaign reference on three tracks and 600 generated cases |
 | `npm run build` | Type checks, then generates the static site and versioned service worker |
-| `npm run test:e2e` | Playwright browser journeys, responsive layout and offline subpath load |
+| `npm run test:e2e` | Chromium gameplay, responsive layout and offline saves under a nested path |
+| `npm run test:browsers` | The same suite in Chromium, Firefox, WebKit and Microsoft Edge |
 
-For browser tests, install Chromium once with `npx playwright install --with-deps chromium` if needed. The test configuration also recognizes system Chromium at `/usr/bin/chromium`. Playwright starts Vite on port 5173 and uses 4182 for the production subpath test.
+For the default browser tests, run `npx playwright install --with-deps chromium` if needed. Only the Chromium project uses `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` or the system browser at `/usr/bin/chromium`. Playwright starts Vite on port 5173. Each parallel worker uses a separate production preview port starting at 4182.
+
+For the full suite, install the Playwright browsers with `npx playwright install --with-deps chromium firefox webkit` and have Microsoft Edge installed. To run just one project, use `npm run test:browsers -- --project=firefox`. The other project names are `chromium`, `webkit` and `edge`.
 
 ## Architecture
 

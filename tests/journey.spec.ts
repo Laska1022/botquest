@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { useTouchScreen } from './touch'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const tile = (page: Page, name: string) =>
@@ -103,7 +104,7 @@ test('build, save, export, validate, import and play a custom mission', async ({
 })
 
 test.describe('phone', () => {
-  test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true })
+  useTouchScreen(360, 800)
   test('touch actions finish a mission without dragging', async ({ page }) => {
     const run = button(page, 'Run')
     await expect(run).toBeInViewport({ ratio: 0.95 })

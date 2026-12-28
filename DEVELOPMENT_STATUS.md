@@ -18,15 +18,22 @@
 | Vitest | 562 passed, including advice on every campaign track |
 | Campaign | 150 unique missions × 3 tracks solved by the game engine and Python round trip. All 45 debugging variants have broken starters. |
 | Generator validation | 600 passed across all worlds and tracks |
-| Playwright on Chromium | 19 passed, including Pip’s responses, motion and visibility settings, phone touch, drag, keyboard, Python, final launch, save restoration, builder exchange and offline reload under a nested path |
+| Playwright 1.57 on Windows | 19 scenarios passed in each of Chromium 143.0.7499.4, Firefox 144.0.2, WebKit 26.0 and installed Microsoft Edge 159.0.4402.78 |
+| Gameplay | Pip’s responses, motion and visibility settings, touch, drag, keyboard, Python, final launch, save restoration and custom puzzle exchange |
+| Offline play | All 33 expected files were cached under `/learn/game/`. With the preview server stopped, the service worker served a reload. A Spaceport draft survived a second reload. |
 | Layout checks | English and Russian at 360×800, 390×844, 412×915, 768×1024, 1024×768, 1366×768, 1920×1080, 2560×1440 and 844×390 |
 | Production screenshots | [Desktop](docs/screenshots/desktop.png), [phone](docs/screenshots/phone.png), [Crystal Valley](docs/screenshots/valley.png), [Loop Forest](docs/screenshots/loops.png) |
 
-The deployment browser check also passed against a local production build, including first-mission completion and a saved mission after reload.
+Run `npm run test:e2e` for the Chromium checks used by CI or `npm run test:browsers` for all four projects. Firefox uses touch input at phone viewport sizes without mobile browser emulation. With Playwright’s offline flag enabled, WebKit aborted navigation on Windows. The test stops the server for every browser and also sets the offline flag in Chromium, Firefox and Edge.
+
+## Published game
+
+On 2026-12-28, [BotQuest on GitHub Pages](https://laska1022.github.io/botquest/) returned HTTP 200. The published JavaScript and CSS matched the SHA-256 hashes of the local build from `757561b`. In separate Chromium sessions, Pip gave advice in English on desktop and in Russian with emulated touch. Both sessions reached mission two and restored it after a reload.
+
+The live site also cached all 33 expected URLs in a fresh Chromium session. With that session offline, the service worker handled both reloads. Pip gave a hint, mission one was playable to completion and mission two reopened with the saved Forward block.
 
 ## Remaining verification
 
-- Check physical Android, iPhone and iPad devices, Firefox, Safari and Edge. The automated browser pass used Chromium with desktop and emulated touch viewports.
+- Check Safari and physical Android, iPhone and iPad devices. The Windows WebKit run covers the engine only.
 - Conduct classroom playtesting for reading load and puzzle difficulty. Automated solvability checks do not measure age suitability.
 - Custom puzzle imports check structure and bounds. A creator must use Test level to establish solvability. Browser storage can be cleared, so export saves before changing devices or origins.
-- GitHub Pages publication and a live-domain check remain manual. Follow the README when ready to publish.
