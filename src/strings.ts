@@ -3,6 +3,7 @@ export const pair = (en: string, ru: string): Local => ({ en, ru })
 const t = pair
 const strings = {
   spaceship: t('My spaceship', 'Мой корабль'),
+  playPip: t('Play with Pip', 'Играть с Пипом'),
   atlas: t('World guardians', 'Стражи миров'),
   guardian: t('Guardian', 'Страж'),
   team: t('Two players', 'Два игрока'),

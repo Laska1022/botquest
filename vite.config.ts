@@ -3,9 +3,11 @@ import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { voiceMotion } from './scripts/voice-motion.mjs'
 
 export default defineConfig({
   base: './',
+  define: { __PIP_ENVELOPES__: JSON.stringify(voiceMotion()) },
   plugins: [
     react(),
     {

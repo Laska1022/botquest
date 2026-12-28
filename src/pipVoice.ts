@@ -3,6 +3,22 @@ import type { Lang } from './types'
 import { asset } from './asset'
 
 export const phrases = {
+  meet: { en: 'Ready for some fun, Captain?', ru: 'Капитан, давай поиграем!' },
+  spin: { en: 'One spin, coming right up!', ru: 'Внимание, крутой вираж!' },
+  laugh: { en: 'That tickles!', ru: 'Ой, щекотно!' },
+  sneeze: { en: 'Ah… achoo! Space dust!', ru: 'Ап… апчхи! Космическая пыль!' },
+  five: { en: 'High five, Captain!', ru: 'Дай пять, капитан!' },
+  peek: { en: 'Where did I go? Peekaboo!', ru: 'Где же я? Ку-ку!' },
+  dance: { en: 'Show me your best moves!', ru: 'Потанцуем вместе?' },
+  knock: { en: 'Hear that? Under the engine!', ru: 'Слышишь? Там, под двигателем!' },
+  egg: { en: 'An egg! It’s glowing!', ru: 'Это яйцо! Оно светится!' },
+  hatch: { en: 'Oh, hello, little one!', ru: 'Ой, привет, малыш!' },
+  name: { en: 'What should we call our new friend?', ru: 'Как назовём нашего друга?' },
+  starry: { en: 'Let’s draw a picture with stars!', ru: 'Рисуем звёздами!' },
+  secret: { en: 'I found a secret, Captain!', ru: 'Я нашла секрет, капитан!' },
+  together: { en: 'You and me. What a team!', ru: 'Мы с тобой отличная команда!' },
+  bravo: { en: 'Look at that! You fixed it!', ru: 'Получилось! Теперь всё работает!' },
+  remember: { en: 'Remember our first flight?', ru: 'Помнишь наш первый полёт?' },
   hello: { en: "Welcome aboard, Captain! I'm Pip.", ru: 'Привет, капитан! Я Пип.' },
   first: { en: 'Count the tiles to the star.', ru: 'Сколько клеток до звезды?' },
   ready: { en: "Your plan looks good. Let's go!", ru: 'План готов. Поехали!' },
@@ -22,6 +38,16 @@ export const phrases = {
 }
 export type Line = keyof typeof phrases
 let current: HTMLAudioElement | undefined
+declare const __PIP_ENVELOPES__: Record<string, string>
+let envelope = ''
+export function lipSync() {
+  if (!current || current.paused || current.ended || !envelope) return 0
+  const at = current.currentTime * 24
+  const i = Math.floor(at),
+    blend = at - i
+  const level = (j: number) => ((envelope.charCodeAt(j) || 65) - 65) / 25
+  return level(i) * (1 - blend) + level(i + 1) * blend
+}
 export function hush() {
   current?.pause()
   current = undefined
@@ -42,6 +68,7 @@ export function usePipVoice(lang: Lang, enabled: boolean) {
     if (!enabled || (lang === 'ru' && (line === 'look' || line === 'repeat'))) return
     const player = new Audio(asset('pip/' + lang + '-' + line + '.wav'))
     current = player
+    envelope = __PIP_ENVELOPES__[lang + '-' + line] || ''
     player.volume = 0.82
     void player.play().catch(() => {
       /* The game always provides visual feedback as well. */

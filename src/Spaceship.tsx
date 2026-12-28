@@ -1,6 +1,7 @@
 import { useState, useEffect, type CSSProperties } from 'react'
 import { Icon } from './Icon'
-import { Pip, shells } from './Pip'
+import { shells } from './Pip'
+import { LivePip } from './pip/LivePip'
 import { hulls, Pet, ShipArt } from './ShipArt'
 import { countBits, repairs, suggested } from './crew'
 import { type CoachProps, TeachPip, FlightReview } from './RobotPractice'
@@ -12,10 +13,13 @@ import { StarTrials } from './orbit/StarTrials'
 import { PythonLab } from './lab/PythonLab'
 import { GuardianAtlas } from './GuardianAtlas'
 import { TeamFlight } from './orbit/TeamFlight'
+import { Observatory } from './pip/Observatory'
+import { Heart } from './pip/Patches'
 import './spaceship.css'
 
 const titles = {
   deck: pair('My spaceship', 'Мой корабль'),
+  loft: pair('Play with Pip', 'Играть с Пипом'),
   atlas: pair('World guardians', 'Стражи миров'),
   team: pair('Two players', 'Два игрока'),
   teach: pair('Teach Pip', 'Научи Пипа'),
@@ -39,7 +43,7 @@ const pets = [
 ]
 const petPrices = [0, 1, 4, 10]
 
-function Workshop({ lang, crew, change, companion, say, p }: { p: Profile } & CoachProps) {
+function Workshop({ lang, crew, change, companion, say, p, reduce }: { p: Profile } & CoachProps) {
   const ru = lang === 'ru'
   const [greeting, setGreeting] = useState<Line>('hello')
   const unlocked =
@@ -77,7 +81,14 @@ function Workshop({ lang, crew, change, companion, say, p }: { p: Profile } & Co
               say(next)
             }}
           >
-            <Pip face={greeting === 'predict' ? 'think' : 'hello'} color={crew.color} crest={crew.crest} />
+            <LivePip
+              face={greeting === 'predict' ? 'think' : 'hello'}
+              color={crew.color}
+              crest={crew.crest}
+              reduce={reduce}
+              mood={crew.friend.mood}
+              charm={crew.friend.charm}
+            />
           </button>
           <span aria-live="polite">{phrases[greeting][lang]}</span>
           <h3>{ru ? 'Цвет Пипа' : 'Pip’s color'}</h3>
@@ -149,6 +160,8 @@ function Workshop({ lang, crew, change, companion, say, p }: { p: Profile } & Co
 }
 
 type Props = CoachProps & {
+  voiceOn: boolean
+  toggleVoice: () => void
   p: Profile
   start: Destination
   atlasWorld: number
@@ -185,6 +198,7 @@ export function Spaceship(props: Props) {
     if (page === 'teach') say('teach')
     if (page === 'predict') say('predict')
     if (page === 'studio') say('hello')
+    if (page === 'loft') say(crew.friend.mission ? 'remember' : 'meet')
   }
   useEffect(() => {
     const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
@@ -267,6 +281,12 @@ export function Spaceship(props: Props) {
             </div>
           </div>
         )}
+        {view === 'deck' && companion && (
+          <button className="loftDoor" onClick={() => board('loft')}>
+            <Heart />
+            {titles.loft[lang]}
+          </button>
+        )}
         <button className="closeBtn" aria-label={translate(lang)('close')} onClick={close}>
           <Icon name="close" />
         </button>
@@ -335,7 +355,10 @@ export function Spaceship(props: Props) {
                 aria-label={ru ? 'Повтори, Пип' : 'Say it again, Pip'}
                 onClick={() => say(found ? 'thanks' : message)}
               >
-                <Pip
+                <LivePip
+                  reduce={reduce}
+                  mood={crew.friend.mood}
+                  charm={crew.friend.charm}
                   face={found || flying ? 'cheer' : boost ? 'spark' : 'hello'}
                   color={crew.color}
                   crest={crew.crest}
@@ -439,6 +462,8 @@ export function Spaceship(props: Props) {
             )}
           </div>
         </>
+      ) : view === 'loft' ? (
+        <Observatory {...props} />
       ) : view === 'atlas' ? (
         <GuardianAtlas
           crew={crew}

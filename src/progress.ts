@@ -33,7 +33,7 @@ export function readProfile(json: string, local = false): Profile {
     throw Error()
   const p = { ...fresh(), current, mode, seconds, paint, hat }
   try {
-    p.crew = readCrew(crew)
+    p.crew = readCrew(crew, local)
   } catch (error) {
     // Recover story records and programs if just the local ship data was damaged.
     if (!local) throw error

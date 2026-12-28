@@ -4,7 +4,7 @@ import { countBits, drills, remember, suggested, trialCode, type Crew } from './
 import { initial, run, explain } from './engine'
 import { Icon } from './Icon'
 import { Biko } from './Biko'
-import { Pip } from './Pip'
+import { LivePip } from './pip/LivePip'
 import { CommandIcon, label } from './Editor'
 import { summary } from './EditorTools'
 import { translate } from './strings'
@@ -208,7 +208,14 @@ export function TeachPip({ lang, crew, change, say, reduce, companion }: CoachPr
         <div>
           <div className="coachBubble" role="status">
             {companion && (
-              <Pip color={crew.color} crest={crew.crest} face={solved ? 'cheer' : busy ? 'watch' : 'think'} />
+              <LivePip
+                color={crew.color}
+                crest={crew.crest}
+                face={solved ? 'cheer' : busy ? 'watch' : 'think'}
+                reduce={reduce}
+                mood={crew.friend.mood}
+                charm={crew.friend.charm}
+              />
             )}
             <span>
               {companion ? text : solved ? (ru ? 'Получилось!' : 'It worked!') : phrases[tip][lang]}

@@ -1,7 +1,10 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { Biko, type Mood } from './Biko'
-import { Pip, type Expression } from './Pip'
+import type { Expression } from './Pip'
+import { LivePip } from './pip/LivePip'
+import { celebrate } from './pip/friend'
+import { Heart } from './pip/Patches'
 import { advise } from './companionAdvice'
 import { Icon } from './Icon'
 import { Scene, Ship, themes, tones } from './Scene'
@@ -223,6 +226,7 @@ export function App() {
     setShipPage(page)
     open('spaceship')
     if (page === 'deck') say('hello')
+    if (page === 'loft') say(p.crew.friend.mission ? 'remember' : 'meet')
     if (page === 'teach') say('teach')
     if (page === 'predict') say('predict')
     if (page === 'review') say('look')
@@ -295,8 +299,13 @@ export function App() {
       const solved = trace.result.win
       const first = solved && !p.records[id]?.stars
       foundPart(first)
-      setP((current) => ({ ...current, crew: remember(current.crew, topic(code), solved) }))
-      if (first) say(final ? 'home' : 'win')
+      setP((current) => {
+        const crew = remember(current.crew, topic(code), solved)
+        // A replay can improve the score. Keep the last new discovery in Pip's log.
+        if (first) crew.friend = celebrate(crew.friend, id, current.records[id]?.attempts > 1)
+        return { ...current, crew }
+      })
+      if (first) say(final ? 'home' : p.records[id]?.attempts > 1 ? 'bravo' : 'win')
     }
     if (trace.demo || !trace.result.win || free) return
     if (traveling) markAdventure(slot, voyageTitle, voyage, chapter + 1)
@@ -527,24 +536,39 @@ export function App() {
         <section className="stage">
           <div className="mission">
             {companion && (
-              <button
-                type="button"
-                className="pipButton"
-                aria-expanded={checking}
-                title={t('askPip')}
-                aria-label={t('askPip')}
-                disabled={running || !!demo || editing}
-                onClick={askPip}
-              >
-                <Pip
-                  color={p.crew.color}
-                  crest={p.crew.crest}
-                  face={expression}
-                  look={running ? (s.x / (level.grid[0].length - 1 || 1)) * 2 - 1 : 1}
-                  beat={code.length}
-                />
-                <span className="pipName">{t('pip')} ?</span>
-              </button>
+              <div className="pipPair">
+                <button
+                  type="button"
+                  className="pipButton"
+                  aria-expanded={checking}
+                  title={t('askPip')}
+                  aria-label={t('askPip')}
+                  disabled={running || !!demo || editing}
+                  onClick={askPip}
+                >
+                  <LivePip
+                    mood={p.crew.friend.mood}
+                    charm={p.crew.friend.charm}
+                    reduce={reduce}
+                    suspended={!!panel}
+                    color={p.crew.color}
+                    crest={p.crew.crest}
+                    face={expression}
+                    look={running ? (s.x / (level.grid[0].length - 1 || 1)) * 2 - 1 : 1}
+                    beat={code.length}
+                  />
+                  <span className="pipName">?</span>
+                </button>
+                <button
+                  className="loftLink"
+                  aria-label={t('playPip')}
+                  title={t('playPip')}
+                  onClick={() => board('loft')}
+                >
+                  <Heart size={20} />
+                  <span>{lang === 'ru' ? 'Играть' : 'Play'}</span>
+                </button>
+              </div>
             )}
             {advice ? (
               <div className="missionText pipTalk" role="status" aria-live="polite">
@@ -840,6 +864,11 @@ export function App() {
             <Spaceship
               p={p}
               start={shipPage}
+              voiceOn={speech && sound}
+              toggleVoice={() => {
+                setSpeech(!(speech && sound))
+                if (!sound) setSound(true)
+              }}
               atlasWorld={atlasWorld}
               playGuardian={(w) => loadGame('guardian', w)}
               lang={lang}
@@ -944,6 +973,7 @@ export function App() {
               {button('cup', () => loadGame('optimize'), 'optimize', 'action', true)}
               {button('book', () => open('tip'), 'tip', 'action', true)}
               {button('bolt', () => board(), 'spaceship', 'action', true)}
+              {companion && button('bubble', () => board('loft'), 'playPip', 'action', true)}
               {button('cup', () => board('atlas'), 'atlas', 'action', true)}
               {button('free', () => board('team'), 'team', 'action', true)}
               {companion && button('book', () => board('teach'), 'teach', 'action', true)}
@@ -1045,7 +1075,18 @@ export function App() {
               ) : (
                 <div className="pipParty">
                   <Biko mood="celebrate" paint={p.paint} hat={p.hat} />
-                  {companion && <Pip color={p.crew.color} crest={p.crew.crest} face="cheer" look={-1} />}
+                  {companion && (
+                    <LivePip
+                      color={p.crew.color}
+                      crest={p.crew.crest}
+                      reduce={reduce}
+                      mood={p.crew.friend.mood}
+                      charm={p.crew.friend.charm}
+                      action={{ act: (done + wi) % 2 ? 'dance' : 'spin', beat: done }}
+                      face="cheer"
+                      look={-1}
+                    />
+                  )}
                 </div>
               )}
               {warmup && (

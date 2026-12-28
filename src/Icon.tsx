@@ -1,5 +1,6 @@
 import { useId } from 'react'
 const paths: Record<string, string> = {
+  bubble: 'M4 17Q2 14 2 11C2 0 22 0 22 11Q22 20 10 20L4 22Z M7 10h10M7 14h6',
   map: 'M2 6 8 3l8 3 6-3v15l-6 3-8-3-6 3Z M8 3v15M16 6v15',
   menu: 'M4 5h16M4 12h16M4 19h16',
   close: 'M5 5l14 14M5 19 19 5',

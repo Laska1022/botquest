@@ -1,0 +1,68 @@
+.livePip {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.livePip canvas,
+.livePip .backupPip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bigPip {
+  filter: none;
+}
+.flatPip canvas {
+  visibility: hidden;
+}
+.livePip .backupPip svg.pip {
+  position: static;
+  width: 86%;
+  height: 86%;
+  margin: 7%;
+}
+.backupPip.act-spin {
+  animation: pipBackupSpin 1.8s ease-in-out both;
+}
+.backupPip.act-sneeze {
+  animation: pipBackupSneeze 1.35s ease-in-out both;
+}
+.backupPip.act-peek {
+  animation: pipBackupPeek 2.6s ease-in-out both;
+}
+@keyframes pipBackupSpin {
+  20% {
+    transform: rotate(-16deg) translateY(4%);
+  }
+  72% {
+    transform: rotate(366deg) translateY(-6%);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pipBackupSneeze {
+  40% {
+    transform: rotate(-12deg) translateY(-7%);
+  }
+  58% {
+    transform: rotate(8deg) translateY(10%) scale(0.83);
+  }
+}
+@keyframes pipBackupPeek {
+  20%,
+  45% {
+    transform: translateY(18%) scale(0.64);
+  }
+  64% {
+    transform: translateY(-4%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backupPip {
+    animation: none !important;
+  }
+}
