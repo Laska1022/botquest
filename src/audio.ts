@@ -11,6 +11,7 @@ export function play(name: string) {
   if (!audio || audio.state !== 'running') return
   const ctx = audio
   const sounds: Record<string, number[]> = {
+    pip: [675, 930],
     tap: [510],
     move: [270],
     collect: [820, 1260],

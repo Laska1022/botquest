@@ -20,7 +20,7 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: static-game
           path: dist
@@ -29,3 +29,11 @@ jobs:
           path: dist
       - id: publish
         uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    permissions:
+      contents: read
+      pages: read
+    uses: ./.github/workflows/verify-pages.yml
+    with:
+      check_artifact: true

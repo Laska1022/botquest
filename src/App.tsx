@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { Biko, type Mood } from './Biko'
+import { Pip, type Expression } from './Pip'
+import { advise } from './companionAdvice'
 import { Icon } from './Icon'
 import { Scene, themes, tones } from './Scene'
 import { Builder } from './Builder'
@@ -50,6 +52,8 @@ export function App() {
   const [reduce, setReduce] = useState(
     get('reduce') === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : get('reduce') === '1',
   )
+  const [companion, setCompanion] = useState(get('companion') !== '0')
+  const [checking, setChecking] = useState(false)
   const [storage, setStorage] = useState(true),
     [earned, earn] = useState(0)
   const lastActive = useRef(0)
@@ -69,6 +73,23 @@ export function App() {
     error = finished && !demo && !(free && pb?.result.error === 'goal') && pb?.result.error
   const { stars, gems, done } = total(p)
   const coaching = useMemo(() => coach(level, code), [level, code])
+  const advice = useMemo(
+    () => (companion && checking ? advise(level, code, lang) : undefined),
+    [checking, companion, level, code, lang],
+  )
+  const expression: Expression = error
+    ? 'encourage'
+    : advice
+      ? 'scan'
+      : hint || editing
+        ? 'think'
+        : active?.op === 'collect'
+          ? 'spark'
+          : active?.op === 'charge'
+            ? 'charge'
+            : running || pb
+              ? 'watch'
+              : 'hello'
   const guide = demo ? solution : code
   const mood: Mood =
     panel === 'win'
@@ -123,8 +144,8 @@ export function App() {
     setStorage(save('save' + slot, JSON.stringify(p)))
   }, [p, slot])
   useEffect(() => {
-    for (const [k, v] of Object.entries({ sound, clicks, reduce, icons })) save(k, v ? '1' : '0')
-  }, [sound, clicks, reduce, icons])
+    for (const [k, v] of Object.entries({ sound, clicks, reduce, icons, companion })) save(k, v ? '1' : '0')
+  }, [sound, clicks, reduce, icons, companion])
   useEffect(() => {
     const use = () => {
       lastActive.current = Date.now()
@@ -151,6 +172,7 @@ export function App() {
     setP((p) => ({ ...p, ...changes }))
   }
   function reset() {
+    setChecking(false)
     setPb(undefined)
     setHint(0)
     open(undefined)
@@ -212,6 +234,7 @@ export function App() {
     if (sound && !f.error) play(f.block.op)
   }
   function execute(auto: boolean) {
+    setChecking(false)
     if (running && auto) {
       setPb({ ...pb!, running: false })
       return
@@ -248,7 +271,17 @@ export function App() {
       result.frames = result.frames.slice(0, Math.max(1, Math.min(5, result.frames.length - 1)))
     setPb({ index: -1, result, running: true, demo: kind })
   }
+  function askPip() {
+    if (!checking) {
+      setHint(0)
+      if (finished) setPb(undefined)
+      if (sound) play('pip')
+      stat(0, 1)
+    }
+    setChecking(!checking)
+  }
   function help(n: number) {
+    setChecking(false)
     if (n > 0) {
       setPb(undefined)
       stat(0, 1)
@@ -358,18 +391,49 @@ export function App() {
       <div className="game">
         <section className="stage">
           <div className="mission">
-            <button className="missionText" onClick={() => open('tip')}>
-              <span className="ribbon">
-                {main ? worlds[wi][lang] + ' · ' : ''}
-                {title}
-              </span>
-              <span className="objective">
-                <Icon name="star" size={32} />
-                {objective}
-                <Icon name="info" size={21} />
-              </span>
-              {extras && <small>{extras}</small>}
-            </button>
+            {companion && (
+              <button
+                type="button"
+                className="pipButton"
+                aria-expanded={checking}
+                title={t('askPip')}
+                aria-label={t('askPip')}
+                disabled={running || !!demo || editing}
+                onClick={askPip}
+              >
+                <Pip
+                  face={expression}
+                  look={running ? (s.x / (level.grid[0].length - 1 || 1)) * 2 - 1 : 1}
+                  beat={code.length}
+                />
+                <span className="pipName">{t('pip')} ?</span>
+              </button>
+            )}
+            {advice ? (
+              <div className="missionText pipTalk" role="status" aria-live="polite">
+                <span className="ribbon">{t('pip')}</span>
+                <span className="pipAdvice">
+                  {advice.op && <CommandIcon op={advice.op} />}
+                  {advice.text}
+                  <button className="closeBtn" aria-label={t('close')} onClick={() => setChecking(false)}>
+                    <Icon name="close" size={20} />
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <button className="missionText" onClick={() => open('tip')}>
+                <span className="ribbon">
+                  {main ? worlds[wi][lang] + ' · ' : ''}
+                  {title}
+                </span>
+                <span className="objective">
+                  <Icon name="star" size={32} />
+                  {objective}
+                  <Icon name="info" size={21} />
+                </span>
+                {extras && <small>{extras}</small>}
+              </button>
+            )}
             {button(
               challenge ? 'hint' : 'book',
               () => (challenge ? help(hint ? 0 : 1) : open(custom ? 'build' : 'tip')),
@@ -385,7 +449,7 @@ export function App() {
               mood={mood}
               paint={p.paint}
               hat={p.hat}
-              focus={hint ? coaching.focus : undefined}
+              focus={hint ? coaching.focus : advice?.focus}
               walking={running && active?.op === 'move'}
               description={stateText}
             />
@@ -458,7 +522,15 @@ export function App() {
                   </div>
                 </>
               ) : (
-                feedback
+                <>
+                  {companion && error && <span className="pipVoice">{t('pip')}</span>}
+                  {feedback}
+                  {companion && error && (
+                    <button className="action" onClick={askPip}>
+                      {t('askAgain')}
+                    </button>
+                  )}
+                </>
               )}
               {demo ? (
                 <button className="action" onClick={reset}>
@@ -499,7 +571,7 @@ export function App() {
                 onIcons={() => setIcons(!icons)}
                 resetKey={session + '-' + (demo || '')}
                 onEditing={setEditing}
-                suggest={hint >= 3 ? coaching.next?.op : undefined}
+                suggest={hint >= 3 ? coaching.next?.op : advice?.op}
               />
             )}
           </div>
@@ -584,6 +656,14 @@ export function App() {
                     ['music', sound, setSound],
                     ['ui', clicks, setClicks],
                     ['motion', reduce, setReduce],
+                    [
+                      'companion',
+                      companion,
+                      (value: boolean) => {
+                        setCompanion(value)
+                        setChecking(false)
+                      },
+                    ],
                   ] as const
                 ).map(([k, v, fn]) => (
                   <label key={k}>
@@ -681,6 +761,7 @@ export function App() {
                   <p>{lesson(level, p.mode).prompt[lang]}</p>
                 </>
               )}
+              {companion && <p>{t('askTip')}</p>}
               <p>{world <= 2 ? t('how') : t('tool')}</p>
               <div className="row">
                 {button('play', () => open(undefined), 'start', 'action primary', true)}
@@ -696,7 +777,14 @@ export function App() {
           )}
           {panel === 'win' && (
             <div className="winner">
-              {final ? <StoryArt world={world} fly /> : <Biko mood="celebrate" paint={p.paint} hat={p.hat} />}
+              {final ? (
+                <StoryArt world={world} fly />
+              ) : (
+                <div className="pipParty">
+                  <Biko mood="celebrate" paint={p.paint} hat={p.hat} />
+                  {companion && <Pip face="cheer" look={-1} />}
+                </div>
+              )}
               {challenge && (
                 <>
                   <Stars n={earned} large />

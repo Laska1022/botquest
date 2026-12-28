@@ -4,7 +4,7 @@ BIKO has crash-landed on a strange planet. Program the robot, find the ship part
 
 ![First Steps on a desktop](docs/screenshots/desktop.png)
 
-[Phone controls](docs/screenshots/phone.png) · [Crystal Valley in Russian](docs/screenshots/valley.png) · [Running a loop](docs/screenshots/loops.png)
+[Watch Pip help BIKO](docs/screenshots/pip.mp4) · [Phone controls](docs/screenshots/phone.png) · [Crystal Valley in Russian](docs/screenshots/valley.png) · [Running a loop](docs/screenshots/loops.png)
 
 ## Play
 
@@ -12,6 +12,7 @@ Start with three **Forward** blocks, then tap **Run**. The orange arrow points w
 
 - Tap a command to insert it, or drag to a dotted insertion slot. Use **+** inside a loop or branch to fill it. Tap the block itself to change the count, sensors, name or value, or to move, duplicate or delete it. On small screens use the page arrows or tap the palette page number.
 - Keyboard users can Tab between controls. On a block, Shift + Up/Down moves it, Ctrl/Cmd + D duplicates it and Delete removes it. Ctrl/Cmd + Z undoes an edit.
+- Tap **Pip**, the yellow flying robot beside the mission, to check your plan. Pip predicts where BIKO will stop, highlights a tile and asks a question. You can check again after editing. Your blocks and star rating stay intact. Each check counts as a hint in the report. Use **Settings** to hide Pip or reduce motion.
 - **Hint** starts with a visual cue. More help is available on request. You can insert a partial solution or watch a guided solution without replacing your work. Demonstrations give no rewards.
 - Completing a mission earns a star and unlocks the next mission in that world. Finish without inserting a hint for the second star and meet the block target for the third. The efficiency target is optional in Story. Open the star or crystal counter for robot colors, accessories, repairs and badges.
 - **World map** allows starting any of the ten worlds. **Play modes** includes Story, Free play, Level editor, Daily challenge, Practice, Debugging and Optimization. The daily puzzle uses your local date.
@@ -55,6 +56,7 @@ For browser tests, install Chromium once with `npx playwright install --with-dep
 | `src/campaign/`, `levels.ts`, `play.ts` | [Campaign and teaching tracks](docs/CAMPAIGN.md), generation, hints and rules |
 | `src/App.tsx`, `Panels.tsx`, `progress.ts` | Navigation, playback, local profiles and reports |
 | `src/Editor.tsx`, `PythonPane.tsx`, `Builder.tsx` | Block, text and puzzle editors |
+| `src/Pip.tsx`, `pip.css`, `companionAdvice.ts`, `companionMessages.ts` | Companion animation and bilingual coaching from the learner’s execution trace |
 | `src/Scene.tsx`, `Biko.tsx`, `audio.ts`, `public/` | Layered SVG scene, character animation, local art and procedural sound effects |
 | `src/strings.ts`, feature message files, campaign data | English and Russian strings. Extend the Lang union and translations together. |
 | `vite.config.ts`, `service-worker.js` | Relative asset paths and cache manifest built from output contents |
@@ -65,8 +67,9 @@ For browser tests, install Chromium once with `npx playwright install --with-dep
 2. Open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. Open **Actions → Deploy game to Pages → Run workflow**. Select the desired branch and click **Run workflow**.
 4. The workflow calls the same checks as CI, then deploys the checked static artifact. If your repository requires environment approval, approve the deployment in GitHub. Find the published URL on the deployment job or **Settings → Pages**.
-5. For a custom domain, set **Custom domain** under **Settings → Pages**, configure the DNS records GitHub shows and enable **Enforce HTTPS** once the certificate is ready.
+5. The verification job opens the published URL in Chrome, asks Pip for help, completes mission one and checks progress after a reload. Download the `live-screenshots` artifact from the run. To repeat the public check independently, run **Actions → Verify published game** or `node scripts/verify-live.mjs https://your-site.example/path/`. A local `dist/index.html`, when present, must match the published asset names.
+6. For a custom domain, set **Custom domain** under **Settings → Pages**, configure the DNS records GitHub shows and enable **Enforce HTTPS** once the certificate is ready.
 
-A push runs checks only. Publication requires the manual workflow. For another static host, serve the contents of `dist/` at a directory URL ending in a slash. All assets, the manifest and the worker use relative URLs. No routing rewrite, server credentials or API keys are needed. Include `public/licenses/` in distributions as the build does automatically.
+With the GitHub Actions source, a push to the default branch runs checks only. Use the manual deployment workflow to publish. For another static host, serve the contents of `dist/` at a directory URL ending in a slash. All assets, the manifest and the worker use relative URLs. No routing rewrite, server credentials or API keys are needed. Include `public/licenses/` in distributions as the build does automatically.
 
 See [development status](DEVELOPMENT_STATUS.md) for verification and remaining device checks.

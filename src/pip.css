@@ -1,0 +1,406 @@
+.pipButton {
+  position: relative;
+  flex: none;
+  width: clamp(84px, 8.5vw, 170px);
+  height: clamp(52px, 6vw, 100px);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  border-radius: 44%;
+}
+.pipButton .pip {
+  position: absolute;
+  width: 100%;
+  height: auto;
+}
+.pipButton .pipName {
+  position: absolute;
+  bottom: -13%;
+  right: -3%;
+  padding: 0.12em 0.62em;
+  color: #283558;
+  font-size: clamp(13px, 1.1vw, 20px);
+  font-weight: 1000;
+  background: #fff;
+  border-radius: 18px;
+  border: 2px solid #344176;
+  box-shadow: 0 3px 0 #16355b66;
+}
+.pipButton:enabled:hover .pip,
+.pipButton:focus-visible .pip {
+  filter: drop-shadow(0 0 6px #fff);
+}
+.pipButton[aria-expanded='true'] .pipName {
+  color: white;
+  background: #3147a5;
+}
+.pipAdvice {
+  font-size: 0.85em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.17;
+  max-width: 24em;
+}
+.pipAdvice svg {
+  color: #455db1;
+  flex: none;
+}
+.pipTalk .ribbon {
+  background: #6147c5;
+  box-shadow: inset 0 -3px #4832a7;
+}
+.pipTalk {
+  align-self: center;
+}
+.pip {
+  overflow: visible;
+  filter: drop-shadow(0 3px 1px #0c2d5430);
+}
+.pipFloat {
+  animation: pipFloat 3.4s infinite ease-in-out;
+}
+.pipAction {
+  transform-origin: 80px 78px;
+  animation: pipArrive 0.7s both ease-out;
+}
+.pipShadow {
+  transform-origin: 80px 143px;
+  animation: pipShadow 3.4s infinite ease-in-out;
+}
+.pipGaze {
+  transition: transform 0.27s ease;
+}
+.pipHead {
+  transform-origin: 80px 83px;
+  animation: pipListen 8s ease-in-out infinite;
+}
+.pipSpring {
+  transform-origin: 78px 28px;
+  animation: pipSpring 3.4s infinite ease-in-out;
+}
+.pipEyes {
+  transform-origin: 80px 66px;
+  animation: pipBlink 5s infinite;
+}
+.pipWing {
+  transform-origin: 46px 75px;
+  animation: pipFlap 0.55s ease-in-out infinite alternate;
+}
+.pipJet {
+  transform-origin: 80px 119px;
+  animation: pipThrust 0.34s infinite alternate;
+}
+.pipWave,
+.pipPoint {
+  transform-origin: 35px 104px;
+}
+.pipWave {
+  animation: pipWave 1.85s ease-in-out both;
+}
+.pipButton:hover .pipPoint,
+.pip-scan .pipPoint,
+.pip-think .pipPoint {
+  animation: pipPoint 0.95s ease-in-out both;
+}
+.pip-scan .pipHead,
+.pip-think .pipHead {
+  animation: pipNod 1s ease-in-out both;
+}
+.pip-encourage .pipHead {
+  transform: rotate(-10deg);
+  animation: pipNod 0.9s both;
+}
+.pipBeam {
+  animation: pipBeam 1s ease-in-out both 2;
+}
+.pip-watch .pipAction {
+  animation: pipFollow 0.45s ease-out both;
+}
+.pip-watch .pipWave,
+.pip-think .pipWave {
+  animation: none;
+}
+.pip-cheer .pipAction,
+.pip-spark .pipAction {
+  animation: pipDance 1.35s cubic-bezier(0.32, 0.01, 0.24, 1) both;
+}
+.pip-cheer .pipWave,
+.pip-cheer .pipPoint {
+  animation: pipWave 1.7s infinite;
+}
+.pipGlints {
+  transform-origin: 80px 77px;
+  animation: pipBurst 0.85s ease-out both;
+}
+.pip-cheer .pipGlints {
+  animation-iteration-count: 3;
+}
+.pipParty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 12px auto 28px;
+  gap: 12px;
+}
+.pipParty .biko {
+  height: 130px;
+}
+.pipParty .pip {
+  width: 108px;
+}
+@keyframes pipArrive {
+  0% {
+    transform: translate(-25px, -14px) rotate(-20deg) scale(0.7);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(4px, 4px) rotate(8deg) scale(1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pipFloat {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes pipShadow {
+  50% {
+    transform: scale(0.78);
+    opacity: 0.55;
+  }
+}
+@keyframes pipSpring {
+  0%,
+  100% {
+    transform: rotate(-11deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes pipListen {
+  0%,
+  30%,
+  60%,
+  100% {
+    transform: none;
+  }
+  38%,
+  49% {
+    transform: rotate(-9deg);
+  }
+  54% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes pipBlink {
+  0%,
+  31%,
+  35%,
+  86%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  33%,
+  88% {
+    transform: scaleY(0.05);
+  }
+}
+@keyframes pipFlap {
+  from {
+    transform: rotate(3deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes pipThrust {
+  from {
+    transform: scaleY(0.65);
+  }
+  to {
+    transform: scaleY(1.15);
+  }
+}
+@keyframes pipWave {
+  0%,
+  100% {
+    transform: none;
+  }
+  23%,
+  45%,
+  67% {
+    transform: rotate(-101deg);
+  }
+  34%,
+  56%,
+  78% {
+    transform: rotate(-62deg);
+  }
+}
+@keyframes pipPoint {
+  0%,
+  100% {
+    transform: none;
+  }
+  35%,
+  65% {
+    transform: rotate(-44deg) translateX(7px);
+  }
+}
+@keyframes pipBeam {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.74;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(54px);
+  }
+}
+@keyframes pipNod {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  70% {
+    transform: translateY(6px) rotate(8deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-9deg);
+  }
+}
+@keyframes pipFollow {
+  0% {
+    transform: translateY(-5px);
+  }
+  65% {
+    transform: translateY(6px) rotate(6deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes pipDance {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: translateY(9px) scale(1.06, 0.92) rotate(-10deg);
+  }
+  46% {
+    transform: translateY(-20px) rotate(18deg);
+  }
+  62% {
+    transform: translateY(-12px) rotate(-15deg);
+  }
+  85% {
+    transform: translateY(6px) rotate(4deg);
+  }
+}
+@keyframes pipBurst {
+  0% {
+    transform: scale(0.54);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@media (max-width: 1100px) {
+  .pipButton {
+    width: 78px;
+    height: 62px;
+  }
+}
+@media (max-width: 950px) and (orientation: landscape), (max-width: 630px) {
+  .pipButton {
+    width: clamp(51px, 13vw, 66px);
+    height: 48px;
+  }
+  .pipButton .pipName {
+    padding: 0 4px;
+    font-size: 11px;
+    bottom: -14%;
+    border-width: 1px;
+  }
+  .pipTalk {
+    padding-inline: 8px;
+  }
+  .pipAdvice {
+    font-size: 0.9em;
+    gap: 4px;
+  }
+  .missionText .ribbon {
+    font-size: clamp(10px, 2.95vw, 13px);
+    padding-inline: 8px;
+  }
+  .missionText .objective {
+    font-size: 0.97em;
+  }
+  .missionText .objective svg:last-child {
+    display: none;
+  }
+  .missionText .objective svg:first-child {
+    width: 1.24em;
+    height: 1.24em;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .pipButton {
+    width: 49px;
+    height: 39px;
+  }
+  .pipButton .pipName {
+    font-size: 10px;
+  }
+  .pipAdvice {
+    font-size: 13px;
+  }
+  .missionText .ribbon {
+    font-size: 10px;
+  }
+  .missionText {
+    padding-inline: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.pipVoice {
+  font-weight: 1000;
+  color: #6147c5;
+}
+.pipAdvice .closeBtn {
+  width: 34px;
+  height: 34px;
+}
+@media (max-width: 630px) {
+  .pipAdvice .closeBtn {
+    width: 25px;
+    height: 28px;
+  }
+  .pipAdvice svg {
+    max-width: 20px;
+  }
+}
