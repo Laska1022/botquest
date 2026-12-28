@@ -1,0 +1,48 @@
+# Build your own mission
+
+1. Open **Play modes → Level editor**. Pick a size and starting direction.
+2. Select BIKO, the star or a drawing tool, then tap a tile. To move BIKO or the star, select it again and choose the new tile. Erase removes a tile’s object.
+3. Expand **Goals and commands**. Set the battery capacity and any extra goals. Pick the available commands and choose any the player must use.
+4. Choose **Test level** and try solving it. Return to the editor to adjust the draft. Use **Save level** to keep a separate copy in **Saved levels**.
+5. Choose **Export JSON** to download your puzzle. On another device, choose **Import JSON**, select the file, and save it in the current pilot’s library.
+
+Each pilot has a separate draft and library in browser storage. Export important puzzles before clearing site data. Level files contain only the board and rules. Programs, progress and personal data stay out of the puzzle file.
+
+## Example puzzle
+
+```json
+{
+  "grid": [".....", ".CSD.", ".##.."],
+  "start": { "x": 0, "y": 1, "dir": 1 },
+  "goal": { "x": 4, "y": 1 },
+  "energy": 4,
+  "collectAll": true,
+  "activateAll": true,
+  "allowed": ["move", "left", "right", "collect", "activate", "open", "repeat"],
+  "required": ["repeat"],
+  "maxBlocks": 7
+}
+```
+
+Walk once, collect the crystal, walk again, activate the switch and open the door. Finish with a Repeat block containing one Forward set to run twice.
+
+## File rules
+
+Use a UTF-8 JSON object up to 65,536 bytes. Only the fields listed here are accepted. The three optional fields can be omitted.
+
+| Field | Meaning |
+| --- | --- |
+| `grid` | 1–12 equal-width rows, each 1–12 tiles. A dot is floor, `#` rock, `C` crystal, `S` switch, `D` door and `E` charging station. |
+| `start` | Integer column `x`, row `y` and direction `dir`. Coordinates start at zero at the top left. Directions are 0 up, 1 right, 2 down and 3 left. BIKO must start off rocks and closed doors. |
+| `goal` | Integer `x` and `y` of the star. Keep it off rocks. |
+| `energy` | Integer battery capacity from 1 to 999. |
+| `collectAll` | Boolean. Require every crystal to be collected. |
+| `activateAll` | Boolean. Require every switch to be lit. Doors always need all switches lit to open. |
+| `allowed` | One or more unique command identifiers. |
+| `required` (optional) | Unique allowed commands the program must execute. A definition counts when its function is called. |
+| `counterGoal` (optional) | Final integer value of the counter, from −9999 to 9999. |
+| `maxBlocks` (optional) | Integer program size limit from 1 to 128. Includes nested blocks and both branches. |
+
+The command identifiers are `move`, `left`, `right`, `collect`, `activate`, `open`, `charge`, `repeat`, `if`, `while`, `until`, `set`, `add`, `sub`, `call` and `define`.
+
+Import checks the file structure and ranges. A valid board can still be impossible, for example if a door blocks access to its switch. Play through your custom mission before sharing it.

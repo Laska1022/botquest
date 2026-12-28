@@ -1,0 +1,221 @@
+.builder {
+  color: #173b66;
+  font-weight: 800;
+  font-size: 15px;
+  container-type: inline-size;
+}
+.builder p {
+  font-size: 14px;
+  margin: 8px 0;
+  text-align: center;
+  color: #416184;
+}
+.builder-row,
+.builder label,
+.builder-numeric,
+.builder-goals span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.builder-row {
+  gap: 8px 14px;
+}
+.builder select,
+.builder input[type='number'] {
+  background: #edf6ff;
+  border: 2px solid #cce1f1;
+  border-radius: 10px;
+  color: #183e66;
+  font: inherit;
+  min-height: 38px;
+  padding: 4px 6px;
+}
+.builder input[type='number'] {
+  width: 82px;
+}
+.builder-paint {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.builder-map {
+  border-radius: 18px;
+  background: #bceff4;
+  padding: 7px;
+  max-height: 340px;
+  overflow: auto;
+}
+.builder-map > div {
+  display: grid;
+  gap: 3px;
+  max-width: 100%;
+  margin: auto;
+}
+.builder-map button {
+  background: #edfff0;
+  border-radius: 17%;
+  padding: 0;
+  border: 0;
+  box-shadow: 0 2px #6cbdc3;
+  aspect-ratio: 1;
+  position: relative;
+  min-width: 0;
+}
+.builder-map button:hover {
+  background: #fff5b2;
+}
+.builder-map span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 10%;
+}
+.builder-map button span:not(:only-child) {
+  inset: 30% 37% 3% 1%;
+}
+.builder-map button span + span:not(:only-child) {
+  inset: 5% 1% 26% 35%;
+}
+.builder-map button span:nth-child(3) {
+  inset: 40% 4% 0 42%;
+}
+.builder-map span b {
+  position: absolute;
+  bottom: -12%;
+  right: -5%;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px;
+  border-radius: 6px;
+  background: #163965;
+  color: white;
+}
+.builder-brushes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.builder-brushes button {
+  background: #f0f7ff;
+  color: #173b66;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 900;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 3px 1px;
+  overflow-wrap: anywhere;
+}
+.builder-brushes button[aria-pressed='true'] {
+  background: #d8f8ff;
+  border-color: #1478df;
+  box-shadow: 0 2px #1163b6;
+}
+.builder [data-kind] svg {
+  width: 100%;
+  height: 100%;
+}
+.builder-brushes [data-kind] svg {
+  width: 31px;
+  height: 31px;
+}
+.builder [data-kind='S'] svg {
+  color: #c5411a;
+  fill: #ffb867;
+}
+.builder [data-kind='D'] svg {
+  color: #2a4970;
+  fill: #acc6e6;
+}
+.builder [data-kind='E'] svg {
+  color: #1675c6;
+}
+.builder .builder-link {
+  background: transparent;
+  border: 0;
+  color: #0a689f;
+  font-weight: 900;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 3px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.builder details {
+  margin: 6px 0;
+  padding: 0 12px;
+  background: #f0f7ff;
+  border-radius: 13px;
+}
+.builder details details {
+  background: #fff;
+}
+.builder summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+.builder details[open] {
+  padding-bottom: 6px;
+}
+.builder-goals,
+.builder-commands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 3px;
+}
+.builder-goals label,
+.builder-goals span,
+.builder-commands label,
+.builder-numeric {
+  justify-content: start;
+  min-height: 39px;
+}
+.builder-goals input[type='checkbox'],
+.builder-commands input {
+  margin: 0;
+  accent-color: #0870bf;
+  width: 21px;
+  height: 21px;
+}
+.builder input[type='number'] {
+  background: white;
+}
+@container (max-width: 432px) {
+  .builder > p {
+    margin: 6px 0;
+  }
+  .builder-paint {
+    --builder-tile: 47px;
+    margin-bottom: 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .builder-brushes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .builder-brushes button {
+    font-size: 12px;
+  }
+  .builder-brushes [data-kind] svg {
+    width: 25px;
+    height: 25px;
+  }
+  .builder-row {
+    gap: 5px;
+  }
+  .builder-row .action {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .builder-map {
+    max-height: 285px;
+  }
+}

@@ -1,2 +1,72 @@
-# botquest
-Interactive programming adventure game for children
+# BotQuest
+
+BIKO has crash-landed on a strange planet. Program the robot, find the ship parts and get home. BotQuest is an English and Russian programming adventure for ages 6–11. It runs locally in the browser with no accounts, network services, advertising or analytics.
+
+![First Steps on a desktop](docs/screenshots/desktop.png)
+
+[Phone controls](docs/screenshots/phone.png) · [Crystal Valley in Russian](docs/screenshots/valley.png) · [Running a loop](docs/screenshots/loops.png)
+
+## Play
+
+Start with three **Forward** blocks, then tap **Run**. The orange arrow points where BIKO will go. **Step** runs one instruction. **Restart** returns BIKO to the start and keeps the blocks. Tap the mission banner for a short lesson, a demonstration and the star goals.
+
+- Tap a command to insert it, or drag to a dotted insertion slot. Use **+** inside a loop or branch to fill it. Tap the block itself to change the count, sensors, name or value, or to move, duplicate or delete it. On small screens use the page arrows or tap the palette page number.
+- Keyboard users can Tab between controls. On a block, Shift + Up/Down moves it, Ctrl/Cmd + D duplicates it and Delete removes it. Ctrl/Cmd + Z undoes an edit.
+- **Hint** starts with a visual cue. More help is available on request. You can insert a partial solution or watch a guided solution without replacing your work. Demonstrations give no rewards.
+- Completing a mission earns a star and unlocks the next mission in that world. Finish without inserting a hint for the second star and meet the block target for the third. The efficiency target is optional in Story. Open the star or crystal counter for robot colors, accessories, repairs and badges.
+- **World map** allows starting any of the ten worlds. **Play modes** includes Story, Free play, Level editor, Daily challenge, Practice, Debugging and Optimization. The daily puzzle uses your local date.
+- **Settings** includes language, sound effects, reduced motion, players and the printable parent and teacher report. Explorer (6–7) uses small concrete puzzles, Adventurer (8–9, default) introduces decisions and loops, and Engineer (10–11) adds advanced requirements. You can change tracks freely.
+- **Python** shows a translation of the blocks. Its editor supports a bounded educational subset. The game interpreter executes the resulting commands. See the [language and robot API](docs/PYTHON.md).
+
+## Local data
+
+Four anonymous pilots share a device. Progress, awards, settings, story programs and level libraries use local storage. Story drafts are separate for each track. Completion carries across tracks. The report counts attempts and hint requests. Active time estimates seconds in a visible tab within 30 seconds of a key or pointer press. Recommendations use repeated attempts and hint usage.
+
+Use **Settings → Parent & teacher report → Export progress** to back up one pilot. Importing replaces the selected pilot after confirmation. Export custom puzzles separately from the [level editor](docs/CUSTOM_LEVELS.md). A different browser, origin or private session has separate storage. Clearing site data removes local saves and offline assets.
+
+## Development
+
+Use Node.js 24 and npm. Install dependencies with the committed lockfile.
+
+```sh
+npm ci
+npm run dev
+```
+
+Use the local address Vite prints. For the production bundle and offline support, run `npm run build` followed by `npm run preview`. The service worker installs on HTTPS or localhost after the first successful production load. Allow all assets to download before going offline. Close older game tabs to activate an updated version.
+
+| Command | Checks |
+| --- | --- |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Strict TypeScript |
+| `npm test` | Vitest engine, parser, editor, levels, builder and saves |
+| `npm run validate:levels` | Every campaign reference on three tracks and 600 generated cases |
+| `npm run build` | Type checks, then generates the static site and versioned service worker |
+| `npm run test:e2e` | Playwright browser journeys, responsive layout and offline subpath load |
+
+For browser tests, install Chromium once with `npx playwright install --with-deps chromium` if needed. The test configuration also recognizes system Chromium at `/usr/bin/chromium`. Playwright starts Vite on port 5173 and uses 4182 for the production subpath test.
+
+## Architecture
+
+| Code | Responsibility |
+| --- | --- |
+| `src/types.ts`, `engine.ts`, `validation.ts` | Board and program types, deterministic bounded execution, input validation |
+| `src/python.ts` | Safe parsing, Python generation and source line mapping |
+| `src/campaign/`, `levels.ts`, `play.ts` | [Campaign and teaching tracks](docs/CAMPAIGN.md), generation, hints and rules |
+| `src/App.tsx`, `Panels.tsx`, `progress.ts` | Navigation, playback, local profiles and reports |
+| `src/Editor.tsx`, `PythonPane.tsx`, `Builder.tsx` | Block, text and puzzle editors |
+| `src/Scene.tsx`, `Biko.tsx`, `audio.ts`, `public/` | Layered SVG scene, character animation, local art and procedural sound effects |
+| `src/strings.ts`, feature message files, campaign data | English and Russian strings. Extend the Lang union and translations together. |
+| `vite.config.ts`, `service-worker.js` | Relative asset paths and cache manifest built from output contents |
+
+## Publish on GitHub Pages
+
+1. Ensure these files are on the default branch and GitHub Actions is available in the repository.
+2. Open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open **Actions → Deploy game to Pages → Run workflow**. Select the desired branch and click **Run workflow**.
+4. The workflow calls the same checks as CI, then deploys the checked static artifact. If your repository requires environment approval, approve the deployment in GitHub. Find the published URL on the deployment job or **Settings → Pages**.
+5. For a custom domain, set **Custom domain** under **Settings → Pages**, configure the DNS records GitHub shows and enable **Enforce HTTPS** once the certificate is ready.
+
+A push runs checks only. Publication requires the manual workflow. For another static host, serve the contents of `dist/` at a directory URL ending in a slash. All assets, the manifest and the worker use relative URLs. No routing rewrite, server credentials or API keys are needed. Include `public/licenses/` in distributions as the build does automatically.
+
+See [development status](DEVELOPMENT_STATUS.md) for verification and remaining device checks.
