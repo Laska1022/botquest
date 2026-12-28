@@ -92,6 +92,7 @@ export function Scene({
   level,
   state: s,
   mood,
+  part,
   paint,
   hat,
   focus,
@@ -103,6 +104,7 @@ export function Scene({
   level: Level
   state: State
   mood: Mood
+  part?: number
   paint: number
   hat: number
   focus?: Pos
@@ -302,7 +304,13 @@ export function Scene({
         <ellipse cy="10" rx="44" ry="18" fill="#654c3777" />
         <g key={s.dir} className="turn">
           <svg x="-52" y="-108" width="104" height="127" overflow="visible">
-            <Biko dir={s.dir} mood={mood} paint={paint} hat={hat} />
+            <Biko dir={s.dir} mood={mood} paint={paint} hat={hat} part={part} />
+            {mood === 'puzzled' && (
+              <g className="botOops" fill="#ffe354" stroke="#70477d" strokeWidth="1.8" aria-hidden>
+                <path d="M20 8 24 15 32 17 24 21 21 29 17 21 8 18 17 15Z" />
+                <path d="M94 0 97 8 105 11 97 14 94 21 91 14 84 10 90 8Z" />
+              </g>
+            )}
           </svg>
         </g>
         {pet > 0 && (

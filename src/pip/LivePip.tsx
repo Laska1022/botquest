@@ -2,12 +2,13 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Pip, type Expression } from '../Pip'
 import { lipSync } from '../pipVoice'
 import { Patch } from './Patches'
+import { Icon } from '../Icon'
 import { renderer } from './renderer'
 import { effects } from './fx'
 import { animate, byFace, clamp, duration, type Act, type Pose } from './motion'
 import './actor.css'
 
-export type PerformanceCue = { act: Act; beat: number }
+export type PerformanceCue = { act: Act; beat: number; aim?: number }
 export type ActorProps = {
   color: number
   crest: number
@@ -84,7 +85,19 @@ function playActor(
   function draw() {
     const reduced = stopped(),
       mood = options.mood ?? 0
-    const m = animate({ act, face, age, time, large, mood, gx: eyesX, gy: eyesY, speech: lipSync(), reduced })
+    const m = animate({
+      act: reduced && options.action ? options.action.act : act,
+      face,
+      age: reduced ? 0 : age,
+      time,
+      large,
+      mood,
+      gx: eyesX,
+      gy: eyesY,
+      speech: lipSync(),
+      reduced,
+      aim: options.action?.aim,
+    })
     m.turn += (turn - eyesX) * 0.3
     m.nod -= (tilt - eyesY) * 0.21
     if (transition && age < 0.14 && !reduced) {
@@ -102,7 +115,7 @@ function playActor(
       presence = options.guest ? 1 : 0
       hatch = options.guest === 2 ? 1 : 0
     }
-    stage.frame(
+    const orb = stage.frame(
       m,
       { color: options.color, crest: options.crest, charm: options.charm ?? 0 },
       presence > 0.001
@@ -116,7 +129,7 @@ function playActor(
           }
         : undefined,
     )
-    if (ctx) effects(ctx, m, time, age, large, reduced, options.charm ?? 0, presence)
+    if (ctx) effects(ctx, m, time, age, large, reduced, options.charm ?? 0, presence, orb)
   }
   function stoppedOrHidden() {
     return !visible || document.hidden || !!options.suspended || gl!.isContextLost()
@@ -157,14 +170,17 @@ function playActor(
     const tracking = (face === 'hello' || large) && time < pointerUntil
     const glance = time % 7.8
     const looking = glance > 4.85 && glance < 5.91
+    const sharing = presence > 0.9 && !playing && glance > 1.8 && glance < 3.15
     const gx = tracking
       ? pointerX
-      : large
-        ? looking
-          ? 0.64 * Math.sin(time * 0.77)
-          : 0
-        : (options.look ?? 0) * 0.63
-    const gy = tracking ? pointerY : face === 'watch' ? -0.77 : looking ? 0.29 : 0
+      : sharing
+        ? 0.93
+        : large
+          ? looking
+            ? 0.64 * Math.sin(time * 0.77)
+            : 0
+          : (options.look ?? 0) * 0.63
+    const gy = tracking ? pointerY : sharing ? -0.8 : face === 'watch' ? -0.77 : looking ? 0.29 : 0
     eyesX += (gx - eyesX) * (1 - Math.exp(-dt * 22))
     eyesY += (gy - eyesY) * (1 - Math.exp(-dt * 22))
     turn += (gx - turn) * (1 - Math.exp(-dt * 6))
@@ -257,6 +273,7 @@ function playActor(
 }
 
 const sprite: Partial<Record<Act, Expression>> = {
+  catch: 'spark',
   five: 'cheer',
   spin: 'spark',
   laugh: 'cheer',
@@ -317,12 +334,18 @@ export function LivePip(props: ActorProps) {
       className={'pip livePip pip-' + face + (large ? ' bigPip' : '') + (fallback ? ' flatPip' : '')}
       aria-hidden="true"
       data-action={move}
+      data-side={move === 'catch' ? ((props.action?.aim ?? 1) < 0 ? 'left' : 'right') : undefined}
     >
       <canvas ref={particles} className="pipParticles" width={300} height={300} />
       <canvas ref={canvas} className="pipSurface" width={300} height={300} />
       {fallback && (
         <span className={'backupPip act-' + move} key={props.action?.beat}>
           <Pip face={sprite[move] ?? face} color={props.color} crest={props.crest} look={props.look} />
+          {move === 'catch' && (
+            <span className="backupStar">
+              <Icon name="star" size={44} />
+            </span>
+          )}
         </span>
       )}
       {fallback && !!props.guest && <Patch kind={props.guest === 2 ? 'buddy' : 'egg'} />}

@@ -1,7 +1,9 @@
 import type { Board, Program } from './types'
 import { newFriend, readFriend, type Friendship } from './pip/friend'
+import { newIsland, readIsland, type Island } from './island/save'
 
 export type Crew = {
+  island: Island
   friend: Friendship
   color: number
   crest: number
@@ -20,6 +22,7 @@ export type Crew = {
 
 export function newCrew(): Crew {
   return {
+    island: newIsland(),
     friend: newFriend(),
     color: 0,
     crest: 0,
@@ -43,6 +46,7 @@ export function readCrew(data: unknown, local = false): Crew {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error()
   const source = data as Record<string, unknown>
   crew.friend = readFriend(source.friend, local)
+  crew.island = readIsland(source.island, crew.friend, local)
   const checked = (n: unknown, max: number) => {
     if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > max) throw Error()
     return n

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { asset } from '../asset'
 import { Icon } from '../Icon'
-import { phrases, hush, type Line } from '../pipVoice'
+import { phrases, hush, speaking, type Line } from '../pipVoice'
 import { shells } from '../Pip'
 import type { Profile } from '../progress'
 import type { CoachProps } from '../RobotPractice'
@@ -21,6 +21,7 @@ import {
 } from './conversations'
 import { Heart, Patch } from './Patches'
 import { Mystery, mysteryLine, SkyMap } from './Mystery'
+import { growth } from '../island/save'
 import './observatory.css'
 
 export type LoftProps = CoachProps & { p: Profile; voiceOn: boolean; toggleVoice: () => void }
@@ -32,15 +33,28 @@ const favorites: Trick[][] = [
   ['five', 'peek', 'laugh'],
 ]
 
-export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggleVoice }: LoftProps) {
+export function Observatory({
+  p,
+  crew,
+  lang,
+  change,
+  say,
+  reduce,
+  voiceOn,
+  toggleVoice,
+  quest,
+  island,
+}: LoftProps & { quest: boolean; island: () => void }) {
   const t = (en: string, ru: string) => (lang === 'ru' ? ru : en)
   const f = crew.friend
   const { rank, next, points } = bond(f)
-  const [tab, setTab] = useState<Page>('tricks')
+  const [tab, setTab] = useState<Page>(quest ? 'quest' : 'tricks')
   const [question, setQuestion] = useState(() => localDay(new Date()) % chats.length)
   const [answered, answer] = useState(false)
   const [cue, cuePip] = useState<PerformanceCue>({ act: 'wave', beat: 0 })
-  const [line, setLine] = useState<Line | undefined>(f.mission ? 'remember' : 'meet')
+  const [line, setLine] = useState<Line | undefined>(
+    quest ? mysteryLine[f.chapter] : f.mission ? 'remember' : 'meet',
+  )
   const [caption, captionTo] = useState('')
   const [levelUp, unlock] = useState(false)
   const taps = useRef(0)
@@ -57,13 +71,35 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
     const tier = bond(next).rank
     const award = tier > rank
     unlock(award)
-    change({ friend: award ? { ...next, charm: tier } : next })
+    change({
+      friend: award ? { ...next, charm: tier } : next,
+      ...(f.chapter < 3 && next.chapter >= 3
+        ? { island: { ...crew.island, buddies: crew.island.buddies | 1 } }
+        : {}),
+    })
     react(act, phrase, text)
   }
   function trick(a: Trick) {
     commit(perform(f, a), a, a)
   }
-  function tap() {
+  function toss(aim?: number) {
+    unlock(false)
+    const returning = cue.act === 'catch'
+    const target = aim ?? ((cue.aim ?? 1) < 0 ? 0.9 : -0.9)
+    if (!returning || !speaking()) {
+      const phrase = returning ? 'toss' : 'catch'
+      setLine(phrase)
+      captionTo(!returning && lang === 'ru' ? 'Лови! Нажми слева или справа, чтобы бросить звезду мне.' : '')
+      say(phrase)
+    }
+    cuePip((last) => ({ act: 'catch', beat: last.beat + 1, aim: target }))
+  }
+  function tap(e: React.MouseEvent<HTMLButtonElement>) {
+    if (cue.act === 'catch' && tab === 'tricks') {
+      const box = e.currentTarget.getBoundingClientRect()
+      toss(e.detail ? (2 * (e.clientX - box.left)) / box.width - 1 : undefined)
+      return
+    }
     const order = favorites[f.mood]
     trick(order[taps.current++ % order.length])
   }
@@ -75,7 +111,7 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
     if (page === 'quest') react(f.chapter >= 3 ? 'love' : 'listen', mysteryLine[f.chapter])
     if (page === 'talk') {
       answer(false)
-      react('listen', undefined, chat.question[lang])
+      react('listen', 'ask')
     }
     if (page === 'style') react(acts[f.mood], undefined, greetings[f.mood][lang])
     if (page === 'book') {
@@ -89,9 +125,11 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
     }
     if (page === 'tricks') react('wave', 'meet')
   }
-  const guest = tab === 'quest' && f.chapter >= 2 ? (f.chapter === 2 ? 1 : 2) : 0
+  const partner = tab === 'tricks' ? crew.island.partner : 0
+  const kind = Math.max(0, partner - 1)
+  const guest = tab === 'quest' && f.chapter >= 2 ? (f.chapter === 2 ? 1 : 2) : partner ? 2 : 0
   const spoken = line && phrases[line][lang]
-  const recall = cue.beat === 0 && facts.length ? facts[0].text : undefined
+  const recall = !quest && cue.beat === 0 && facts.length ? facts[0].text : undefined
   const tabs = [
     ['tricks', 'free', t('Play', 'Игры')],
     ['talk', 'bubble', t('Chat', 'Беседа')],
@@ -123,7 +161,11 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
             type="button"
             className="loftActor"
             onClick={tap}
-            aria-label={t('Surprise me, Pip!', 'Удиви меня, Пип!')}
+            aria-label={
+              cue.act === 'catch'
+                ? t('Throw it back', 'Бросить звезду')
+                : t('Surprise me, Pip!', 'Удиви меня, Пип!')
+            }
           >
             <LivePip
               action={cue}
@@ -134,8 +176,24 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
               reduce={reduce}
               large
               guest={guest}
+              kind={kind}
+              growth={growth(crew.island, kind)}
             />
           </button>
+          {tab === 'tricks' && (
+            <button
+              className="loftToss"
+              aria-label={
+                cue.act === 'catch'
+                  ? t('End catch', 'Закончить игру со звездой')
+                  : t('Play catch', 'Играть со звездой')
+              }
+              onClick={() => (cue.act === 'catch' ? pick('tricks') : toss())}
+            >
+              <Icon name={cue.act === 'catch' ? 'close' : 'star'} size={27} />
+              <span>{cue.act === 'catch' ? t('Done', 'Готово') : t('Catch', 'Лови')}</span>
+            </button>
+          )}
           <button
             className="loftVolume"
             aria-label={t('Pip’s voice', 'Голос Пипа')}
@@ -234,7 +292,7 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
                   aria-pressed={!!(f.chats & (1 << question)) && ((f.answers >> question) & 1) === i}
                   onClick={() => {
                     answer(true)
-                    commit(reply(f, question, i), act, undefined, response[lang])
+                    commit(reply(f, question, i), act, 'guess', response[lang])
                   }}
                 >
                   {label[lang]}
@@ -243,7 +301,7 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
               {answered && (
                 <p className="loftSaved">
                   <Heart size={18} />
-                  {t('Saved in Memories', 'Записано в памяти')}
+                  {phrases.guess[lang]} {t('Saved in Memories', 'Записано в памяти')}
                 </p>
               )}
               <button
@@ -351,7 +409,9 @@ export function Observatory({ p, crew, lang, change, say, reduce, voiceOn, toggl
               </button>
             </>
           )}
-          {tab === 'quest' && <Mystery f={f} lang={lang} commit={commit} exit={() => pick('tricks')} />}
+          {tab === 'quest' && (
+            <Mystery f={f} lang={lang} commit={commit} exit={() => pick('tricks')} island={island} />
+          )}
         </div>
         <button
           className="loftBond"

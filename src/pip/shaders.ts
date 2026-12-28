@@ -33,6 +33,7 @@ flat in int surface;
 uniform vec4 eyes; // left and right lids, laughing, starry
 uniform vec4 gaze; // offset, astonishment, uncertainty
 uniform vec4 mouth; // speech, smile, scan line, blush
+uniform vec4 starLight; // position of the tossed star in the rig, and intensity
 out vec4 color;
 
 float soften(float d){return 1.-smoothstep(-.009,.009,d);}
@@ -145,6 +146,14 @@ void main(){
     result+=vec3(.3,.1,0.)*pow(1.-sky,2.)*paint;
   }
   if(surface==6) result=mix(vec3(.073,.72,1.),vec3(.91,1.,1.),pow(nv,1.4));
+  if (starLight.w > .001 && surface != 2) {
+    vec3 ray = starLight.xyz - world;
+    float dist2 = max(.001, dot(ray,ray));
+    vec3 l = ray * inversesqrt(dist2);
+    float hot = pow(max(0.,dot(r,l)),24.);
+    float spill = max(0.,dot(n,l));
+    result += vec3(1.,.56,.12) * starLight.w * (.29*spill+.62*hot) / (1.+2.5*dist2);
+  }
   // A narrow reflected outline carries the dark rim from the illustrated HUD.
   if(surface!=2&&surface!=6) result=mix(result,result*.51+vec3(.015,.035,.09),1.-smoothstep(0.,.13,nv));
   if(surface!=1&&surface!=2&&surface!=6){

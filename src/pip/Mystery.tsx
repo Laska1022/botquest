@@ -53,13 +53,14 @@ export function SkyMap({ shape, progress = 9 }: { shape: number; progress?: numb
 }
 
 type Props = {
+  island: () => void
   f: Friendship
   lang: Lang
   commit: (next: Friendship, act: Act, line?: Line, text?: string) => void
   exit: () => void
 }
 export const mysteryLine: Line[] = ['knock', 'knock', 'egg', 'name', 'starry', 'together']
-export function Mystery({ f, lang, commit, exit }: Props) {
+export function Mystery({ f, lang, commit, exit, island }: Props) {
   const t = (en: string, ru: string) => (lang === 'ru' ? ru : en)
   const [count, setCount] = useState(0)
   const [lights, setLights] = useState(0)
@@ -250,6 +251,10 @@ export function Mystery({ f, lang, commit, exit }: Props) {
         <>
           <Patch kind="buddy" />
           <h3>{baby}</h3>
+          <button className="loftChoice sunny" onClick={island}>
+            <Icon name="map" />
+            {t('Explore my island', 'На мой остров')}
+          </button>
           <p>
             {t('Look up! Our constellation will always be here.', 'Смотри! Наше созвездие останется с нами.')}
           </p>

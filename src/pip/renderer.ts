@@ -34,6 +34,7 @@ export function renderer(gl: WebGL2RenderingContext, large: boolean) {
     return gl.getUniformLocation(program, name)
   }
   const eyes = location('eyes'),
+    starLight = location('starLight'),
     gaze = location('gaze'),
     mouth = location('mouth'),
     focal = location('focal')
@@ -68,9 +69,9 @@ export function renderer(gl: WebGL2RenderingContext, large: boolean) {
     return { vao, instances, data, count: 0, size: indices.length }
   }
   const batches = {
-    pearl: batch(shell(0.93, large ? 20 : 12), 84),
+    pearl: batch(shell(0.93, large ? 20 : 12), 112),
     heart: batch(badge(true), 4),
-    star: batch(badge(false), 4),
+    star: batch(badge(false), 8),
     shield: batch(shell(0.775, large ? 72 : 36, 0.8), 2),
     collar: batch(shell(1, large ? 24 : 16, 0.31), 32),
     case: batch(shell(0.72, large ? 56 : 32), 16),
@@ -93,12 +94,14 @@ export function renderer(gl: WebGL2RenderingContext, large: boolean) {
     frame(p: Pose, suit: Costume, guest?: Guest) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-      gl.uniform1f(focal, focalLength(p, large))
+      gl.uniform1f(focal, focalLength(p, large, guest?.presence))
       gl.uniform4f(eyes, p.shutL, p.shutR, p.laugh, p.stars)
       gl.uniform4f(gaze, p.eyeX, p.eyeY, p.shock, p.puzzle)
       gl.uniform4f(mouth, p.talk, p.smile, p.scan, p.blush)
-      model(draw, p, suit, large, guest?.presence)
-      if (guest) hatchling(draw, guest)
+      const orb = model(draw, p, suit, large, guest?.presence)
+      if (orb) gl.uniform4f(starLight, orb[12], orb[13], orb[14], p.orb)
+      else gl.uniform4f(starLight, 0, 0, 0, 0)
+      if (guest) hatchling(draw, guest, orb)
       for (const b of all) {
         if (!b.count) continue
         gl.bindVertexArray(b.vao)
@@ -107,6 +110,7 @@ export function renderer(gl: WebGL2RenderingContext, large: boolean) {
         gl.drawElementsInstanced(gl.TRIANGLES, b.size, gl.UNSIGNED_SHORT, 0, b.count)
         b.count = 0
       }
+      return orb
     },
     close() {
       gl.bindVertexArray(null)

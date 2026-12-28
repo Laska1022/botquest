@@ -613,6 +613,7 @@ export function App() {
           <div className="arena">
             <Scene
               level={level}
+              part={p.crew.island.part}
               state={s}
               mood={mood}
               paint={p.paint}

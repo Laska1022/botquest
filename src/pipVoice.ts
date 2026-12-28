@@ -3,6 +3,14 @@ import type { Lang } from './types'
 import { asset } from './asset'
 
 export const phrases = {
+  catch: { en: 'Catch! Tap either side to throw it back.', ru: 'Лови! Брось звезду мне.' },
+  toss: { en: 'Got it! Your turn!', ru: 'Поймала! Теперь ты!' },
+  town: { en: 'Let’s build our own island!', ru: 'Давай построим свой остров!' },
+  friend: { en: 'Look! Tiny wings!', ru: 'Смотри, крылышки!' },
+  crown: { en: 'A star crown! How cute!', ru: 'Звёздная корона! Как мило!' },
+  ask: { en: 'Can I ask you something?', ru: 'Можно тебя кое о чём спросить?' },
+  guess: { en: 'I’ll remember that!', ru: 'Я запомню!' },
+  done: { en: 'Our compass is shining again!', ru: 'Наш компас снова сияет!' },
   meet: { en: 'Ready for some fun, Captain?', ru: 'Капитан, давай поиграем!' },
   spin: { en: 'One spin, coming right up!', ru: 'Внимание, крутой вираж!' },
   laugh: { en: 'That tickles!', ru: 'Ой, щекотно!' },
@@ -51,6 +59,9 @@ export function lipSync() {
 export function hush() {
   current?.pause()
   current = undefined
+}
+export function speaking() {
+  return !!current && !current.ended && !current.paused
 }
 export function usePipVoice(lang: Lang, enabled: boolean) {
   useEffect(() => {

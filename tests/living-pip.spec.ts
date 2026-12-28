@@ -93,11 +93,18 @@ test('older saves, keyboard shortcuts, no WebGL and immediate action changes', a
       })
       localStorage.setItem('bq.save0', data)
     },
-    JSON.stringify({ ...older, crew: { ...older.crew, friend: undefined } }),
+    JSON.stringify({ ...older, crew: { ...older.crew, friend: undefined, island: undefined } }),
   )
   await p.goto('./')
   await open(p)
   await expect(p.locator('.bigPip .backupPip')).toBeVisible()
+  await press(p, 'Play catch')
+  await expect(p.locator('.backupStar')).toBeVisible()
+  await expect(p.locator('.bigPip')).toHaveAttribute('data-side', 'left')
+  await p.locator('.loftActor').press('Space')
+  await expect(p.locator('.bigPip')).toHaveAttribute('data-side', 'right')
+  await press(p, 'End catch')
+  await expect(p.locator('.backupStar')).toHaveCount(0)
   await p.locator('.loftActor').press('Space')
   await press(p, 'Peekaboo')
   await expect(p.locator('.bigPip')).toHaveAttribute('data-action', 'peek')

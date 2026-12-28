@@ -22,6 +22,28 @@ Start with three **Forward** blocks, then tap **Run**. The orange arrow points w
 - **Settings** includes language, sound effects, reduced motion, players and the printable parent and teacher report. Explorer (6–7) uses small concrete puzzles, Adventurer (8–9, default) introduces decisions and loops, and Engineer (10–11) adds advanced requirements. You can change tracks freely.
 - **Python** shows a translation of the blocks. Its editor supports a bounded educational subset. The game interpreter executes the resulting commands. See the [language and robot API](docs/PYTHON.md).
 
+## Play with Pip
+
+Choose the heart marked **Play** under Pip or **My spaceship → Play with Pip**. Tap Pip for a surprise, try the six tricks or choose **Catch**. Tap the left or right side of the stage to throw the star. With the stage focused, press Space or Enter to alternate hands. Choose **Done** or another trick to stop.
+
+![Pip waves in the observatory](docs/screenshots/observatory.png)
+
+**Chat** offers twelve questions with two choices each. **Memories** recalls your answers and adventures. **Style** changes Pip’s personality, colors and friendship badge. Hearts come from discoveries, with no streaks or missed-day penalties. Choose **A mysterious knock** to follow a signal, hatch a friend and draw a constellation. The ship remembers the chapter for each pilot.
+
+## My island
+
+Open **Play → My island** or **My spaceship → My island** at any time. Tap a plot to build its house and go inside. **Design** swaps two plots or repaints the buildings. In **Explore**, use taps or the arrow keys to find three hidden stars. The **Field guide** tracks badges, souvenirs and friends.
+
+![The six island plots in Russian](docs/screenshots/island-ru.png)
+
+- **Expeditions** has ten planets. Recover Professor Glitch’s compass and choose a souvenir from each trip. Walk with the arrow keys or touch a neighboring tile. Press the period key or the dot button to wait. **Program** holds up to 24 steps. Run, pause or correct a failed step without losing the later ones.
+- **Hatchery** brings together the friend from Pip’s mystery and five more from expeditions. Feed each friend, play a trick and stargaze to grow wings and earn a crown. Invite one along to the observatory.
+- **Arcade** includes football, a train, a rescue, an asteroid course, a café, a sorting game and a bug hunt. In **Pip’s dance**, arrange three to six moves, then press **Perform**.
+- **Art studio** runs blocks at start and on tap. Choose one, three or six drawing robots. Share a drawing as a small JSON file containing just the two sequences, repeats and robot count. Each sequence accepts up to 24 blocks and eight repeats.
+- **Bot school** has five students with missing instructions and a workshop for BIKO’s accessories. **Festival** unlocks four sky decorations through pattern games. You can play any season at any time.
+
+По-русски откройте **Играть → Мой остров** или **Мой корабль → Мой остров**. Нажмите на участок, чтобы построить домик. В **Экспедициях** можно идти стрелками или составить программу. Кнопка **●** или клавиша точки пропускает ход. В **Яслях** покормите малыша, поиграйте и посчитайте звёзды. Чтобы перебрасывать звезду с Пипом, выберите **Лови** и нажимайте слева или справа на сцене.
+
 ## Meet Pip on the ship
 
 Open the gold rocket in the top bar or choose **Play modes → My spaceship**. Pick a room on the ship or use the three buttons below it. Try the engines, water the sprout in the star garden and visit the bridge to choose a world. Find all three gold stars in the sky to meet Berry and discover another puzzle.
@@ -37,7 +59,9 @@ Each story mission contributes one part, even if you replay it on another track 
 - **Two players** has five flights for one shared device. Program BIKO and choose **Ready**. Hand the device to the second pilot, who taps **My turn** to program Nova. Choose **Fly together** or use **Step** to run both programs. You can edit either route and keep the other one.
 - Progress on board belongs to the current pilot. These activities leave story awards and attempts unchanged. Unfinished trial and lab programs last until you leave that activity.
 
-Pip has 16 spoken English cues and 14 Russian ones, recorded for the game using a custom Sound voice. The general review cue and loop reminder use text in Russian. To keep the visual clues and turn speech off, clear **Settings → Pip’s voice**. All recordings are local.
+Pip has 40 spoken English cues and 38 Russian ones, recorded for the game using one custom Sound voice. The general review cue and loop reminder use text in Russian. To keep the visual clues and turn speech off, clear **Settings → Pip’s voice**. All recordings are local.
+
+Pip’s WebGL 2 rig follows the pointer and uses the actual recording playhead to animate speech. Reduced motion shows a still pose for each action. The SVG fallback keeps the same controls when 3D is unavailable. The five new backgrounds and sprite sheets use [original ImageGen artwork](docs/ART_DIRECTION.md).
 
 ## World guardians
 
@@ -92,6 +116,8 @@ For the full suite, install the Playwright browsers with `npx playwright install
 | `src/App.tsx`, `Panels.tsx`, `progress.ts` | Navigation, playback, local profiles and reports |
 | `src/Editor.tsx`, `PythonPane.tsx`, `Builder.tsx` | Block, text and puzzle editors |
 | `src/Pip.tsx`, `pip.css`, `companionAdvice.ts`, `companionMessages.ts` | Companion animation and bilingual coaching from the learner’s execution trace |
+| `src/pip/`, `pipVoice.ts`, `scripts/voice-motion.mjs` | 3D characters, animation, voice envelopes, observatory, friendship and mystery |
+| `src/island/` | Island activities, per-pilot data, deterministic routes and drawing commands |
 | `src/Scene.tsx`, `Biko.tsx`, `audio.ts`, `public/` | Layered SVG scene, character animation, local art and procedural sound effects |
 | `src/strings.ts`, feature message files, campaign data | English and Russian strings. Extend the Lang union and translations together. |
 | `vite.config.ts`, `service-worker.js` | Relative asset paths and cache manifest built from output contents |

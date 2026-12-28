@@ -148,12 +148,23 @@ export function model(draw: Draw, m: Pose, costume: Costume, large: boolean, gue
     draw('pearl', joint(aft, 0, 0, 0.029), 0.32, 0.32, 0.052, ink)
     draw('star', joint(aft, 0, 0, 0.079), 0.236, 0.236, 0.036, 0xffed81, Lit)
   }
+  let orb: Matrix | undefined
+  if (m.orb > 0.002) {
+    orb = scaledJoint(
+      joint(body, m.orbX, m.orbY, m.orbZ, -0.13, 0.42 * Math.sin(m.orbAngle), m.orbAngle),
+      m.orb,
+    )
+    draw('star', orb, 0.318, 0.318, 0.162, 0xff9d09)
+    draw('star', joint(orb, 0, 0, 0.056), 0.263, 0.263, 0.169, 0xffe242, Lit)
+    draw('pearl', joint(orb, -0.041, 0.044, 0.217), 0.047, 0.032, 0.016, 0xffffff, Lit)
+  }
   // Control the hands as end effectors. Elbows follow a bent arc so the two
   // forearms clear the visor when covering it and stretch toward the camera for a high five.
   for (const s of [-1, 1]) {
     const lift = s === 1 ? m.right : m.left
     const reach = s === 1 ? m.reach : 0
     const open = lift * m.palm
+    const scoop = s === 1 ? m.scoopR : m.scoopL
     const shoulder: Point = [s * 0.535, -0.847, 0.11]
     const cover = m.cover
     const hand: Point = [
@@ -161,6 +172,9 @@ export function model(draw: Draw, m: Pose, costume: Costume, large: boolean, gue
       -0.913 + lift * 1.01 + 1.24 * cover + 0.06 * m.hug + 0.029 * s * Math.sin(7 * m.whip),
       0.347 + 0.34 * lift + 0.95 * cover + 0.44 * m.hug + 1.01 * reach,
     ]
+    hand[0] += (s * 1.27 - hand[0]) * scoop
+    hand[1] += (-1.118 + lift - hand[1]) * scoop
+    hand[2] += (1.1 - hand[2]) * scoop
     const elbow: Point = [
       s * (0.86 + 0.19 * lift + 0.055 * cover),
       -0.83 + 0.15 * lift + 0.12 * cover,
@@ -172,7 +186,7 @@ export function model(draw: Draw, m: Pose, costume: Costume, large: boolean, gue
     const cuff = joint(
       body,
       ...hand,
-      -0.24 + 0.2 * open,
+      -0.24 + 0.2 * open - 1.04 * scoop,
       -s * (0.35 - 2.89 * cover),
       s * (0.31 - lift * 0.52),
     )
@@ -196,4 +210,5 @@ export function model(draw: Draw, m: Pose, costume: Costume, large: boolean, gue
       draw('pearl', joint(cuff, 0, 0, 0.239), 0.101, 0.091, 0.024, cyan, Lit)
     }
   }
+  return orb
 }

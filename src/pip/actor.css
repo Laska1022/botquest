@@ -18,6 +18,43 @@
 .flatPip canvas {
   visibility: hidden;
 }
+.backupPip {
+  container-type: size;
+}
+.livePip[data-side='right'] .backupPip {
+  scale: -1 1;
+}
+.backupStar {
+  position: absolute;
+  bottom: 24%;
+  left: 11%;
+  display: block;
+  color: #ffcf28;
+  filter: drop-shadow(0 0 6px #ffc337);
+  animation: backupToss 3.34s ease-in-out both;
+}
+@keyframes backupToss {
+  0% {
+    transform: translate(0, -26cqh) rotate(-130deg);
+  }
+  24% {
+    transform: translate(0, 0) rotate(20deg);
+  }
+  48% {
+    transform: translate(15cqh, -36cqh) rotate(180deg);
+  }
+  68% {
+    transform: translate(56cqh, 0) rotate(360deg);
+  }
+  100% {
+    transform: translate(30cqh, -12cqh) rotate(465deg) scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backupStar {
+    animation: none;
+  }
+}
 .livePip .backupPip svg.pip {
   position: static;
   width: 86%;

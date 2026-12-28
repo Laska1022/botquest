@@ -15,9 +15,13 @@ import { GuardianAtlas } from './GuardianAtlas'
 import { TeamFlight } from './orbit/TeamFlight'
 import { Observatory } from './pip/Observatory'
 import { Heart } from './pip/Patches'
+import { Island } from './island/Island'
+import { district } from './island/shared'
+import { mysteryLine } from './pip/Mystery'
 import './spaceship.css'
 
 const titles = {
+  island: district[7],
   deck: pair('My spaceship', 'Мой корабль'),
   loft: pair('Play with Pip', 'Играть с Пипом'),
   atlas: pair('World guardians', 'Стражи миров'),
@@ -175,6 +179,8 @@ export function Spaceship(props: Props) {
   const { p, lang, crew, change, companion, say, reduce, level, code, start, go, close } = props
   const ru = lang === 'ru'
   const [view, setView] = useState(start)
+  const [site, setSite] = useState(7)
+  const [quest, startQuest] = useState(false)
   const [trial, setTrial] = useState(start === 'trials' ? level.world - 1 : undefined)
   const [room, choose] = useState(1)
   const [boost, ignite] = useState(false)
@@ -186,25 +192,32 @@ export function Spaceship(props: Props) {
   const topic = suggested(crew)
   const trouble = Math.max(...crew.practice) >= 2
   const teachTitle = companion ? titles.teach[lang] : ru ? 'Тренировка' : 'Practice blocks'
-  const heading = view === 'teach' ? teachTitle : titles[view][lang]
+  const heading =
+    view === 'teach' ? teachTitle : view === 'island' ? district[site][lang] : titles[view][lang]
   function tell(line: Line) {
     messageTo(line)
     say(line)
   }
-  function board(page: Destination) {
+  function board(page: Destination, mystery = false) {
     hush()
+    startQuest(mystery)
+    setSite(7)
     setTrial(undefined)
     setView(page)
+    if (page === 'island' && view !== 'island' && !crew.island.built) say('town')
     if (page === 'teach') say('teach')
     if (page === 'predict') say('predict')
     if (page === 'studio') say('hello')
-    if (page === 'loft') say(crew.friend.mission ? 'remember' : 'meet')
+    if (page === 'loft')
+      say(mystery ? mysteryLine[crew.friend.chapter] : crew.friend.mission ? 'remember' : 'meet')
   }
   useEffect(() => {
     const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
     if (dialog) dialog.scrollTop = 0
-    dialog?.querySelector<HTMLElement>('.shipHeading')?.focus({ preventScroll: true })
-  }, [view])
+    const target =
+      dialog?.querySelector<HTMLElement>('.tripBoard') ?? dialog?.querySelector<HTMLElement>('.shipHeading')
+    target?.focus({ preventScroll: true })
+  }, [view, site])
   function visit(i: number) {
     choose(i)
     find(false)
@@ -265,13 +278,23 @@ export function Spaceship(props: Props) {
     <section className={'shipHub ' + (view === 'deck' ? 'onDeck' : 'inRoom')}>
       <div className="shipHead">
         {view !== 'deck' && (
-          <button className="closeBtn" aria-label={titles.deck[lang]} onClick={() => board('deck')}>
+          <button
+            className="closeBtn"
+            aria-label={view === 'island' && site !== 7 ? titles.island[lang] : titles.deck[lang]}
+            onClick={() => board(view === 'island' && site !== 7 ? 'island' : 'deck')}
+          >
             <Icon name="back" />
           </button>
         )}
         <h2 className="shipHeading" tabIndex={-1}>
           {heading}
         </h2>
+        {view === 'loft' && (
+          <button className="isleLink" onClick={() => board('island')} aria-label={titles.island[lang]}>
+            <Icon name="map" size={21} />
+            <span>{titles.island[lang]}</span>
+          </button>
+        )}
         {view === 'deck' && (
           <div className="shipMeter">
             <span>{translate(lang)('ship')} </span>
@@ -423,6 +446,10 @@ export function Spaceship(props: Props) {
             </button>
           )}
           <div className="deckExtras">
+            <button className="isleLink" onClick={() => board('island')}>
+              <Icon name="map" />
+              {titles.island[lang]}
+            </button>
             {crew.secrets === 7 && (
               <button
                 onClick={() => {
@@ -462,8 +489,10 @@ export function Spaceship(props: Props) {
             )}
           </div>
         </>
+      ) : view === 'island' ? (
+        <Island {...props} site={site} setSite={setSite} meet={() => board('loft', true)} />
       ) : view === 'loft' ? (
-        <Observatory {...props} />
+        <Observatory {...props} quest={quest} island={() => board('island')} />
       ) : view === 'atlas' ? (
         <GuardianAtlas
           crew={crew}

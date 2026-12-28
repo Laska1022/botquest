@@ -7,12 +7,14 @@ export function Biko({
   dir = 2,
   mood = 'curious',
   paint = 0,
+  part = 0,
   hat = 0,
   face = false,
 }: {
   dir?: number
   mood?: Mood
   paint?: number
+  part?: number
   hat?: number
   face?: boolean
 }) {
@@ -56,11 +58,35 @@ export function Biko({
       >
         {!face && (
           <g stroke="#1c4667" strokeWidth="2">
+            {[0, 1].map((i) => (
+              <g key={i} transform={i ? 'translate(120 0) scale(-1 1)' : undefined}>
+                {part === 1 && (
+                  <>
+                    <path className="botFlame" d="M10 107L16 130 24 108Z" fill="#ffbf24" />
+                    <rect x="6" y="80" width="23" height="33" rx="8" fill={dark} />
+                    <path d="M5 92Q16 87 29 92V104H5Z" fill="#ff7e40" />
+                  </>
+                )}
+                {part === 2 && (
+                  <>
+                    <path fill="#ffc91b" d="M30 107Q2 99 1 65L35 84Z" />
+                    <path fill="#fff2b5" d="M27 110Q6 106 1 89L29 97Z" />
+                  </>
+                )}
+              </g>
+            ))}
             {[34, 65].map((x, i) => (
               <g key={x} className={'foot foot' + i}>
                 <rect x={x + 4} y="113" width="18" height="22" rx="8" fill={dark} />
                 <rect x={x} y="124" width="29" height="17" rx="8" fill={teal} />
                 <rect x={x - 1} y="129" width="31" height="12" rx="6" fill={white} />
+                {part === 4 && (
+                  <g fill="#ff6757">
+                    <rect x={x - 4} y="132" width="34" height="7" rx="3" fill="#ffe44b" />
+                    <circle cx={x + 3} cy="142" r="5" />
+                    <circle cx={x + 22} cy="142" r="5" />
+                  </g>
+                )}
               </g>
             ))}
             <g transform="rotate(-19 90 90)">
@@ -79,6 +105,13 @@ export function Biko({
               <rect x="21" y="88" width="25" height="26" rx="12" fill={white} />
               <path d="M23 107q9 6 21 0" fill="none" stroke={c} strokeWidth="4" />
             </g>
+            {part === 3 && (
+              <g fill="#ff593d">
+                <path d="M44 90 Q21 89 2 112L17 110 15 118Q33 113 44 90Z" />
+                <path d="M30 80H90Q99 97 59 97Q23 95 30 80Z" />
+                <path d="M29 85Q46 97 90 87" fill="none" stroke="#ffcb45" strokeWidth="4" />
+              </g>
+            )}
           </g>
         )}
         <g className="head" stroke="#184767" strokeWidth="2.2">

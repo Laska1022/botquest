@@ -178,6 +178,43 @@
   width: 22%;
   filter: drop-shadow(0 0 7px #86deff);
 }
+.loftToss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  color: #fff;
+  background: #10285ce8;
+  border: 2px solid #85d9ff;
+  border-radius: 30px;
+  min-height: 43px;
+  min-width: 43px;
+  padding: 5px 10px;
+  font-size: 15px;
+}
+.loftStage:has(.loftAward) .loftToss {
+  top: 10px;
+  bottom: auto;
+  right: 10px;
+  left: auto;
+}
+@media (max-width: 810px), (max-height: 540px) {
+  .loftToss {
+    bottom: 7px;
+    left: 7px;
+    padding: 4px;
+    font-size: 13px;
+    gap: 2px;
+    min-height: 38px;
+    min-width: 38px;
+  }
+  .loftToss span {
+    display: none;
+  }
+}
 .loftAward {
   position: absolute;
   bottom: 12px;
@@ -735,9 +772,6 @@
   .loftVolume {
     top: 9px;
     left: 9px;
-  }
-  .loftStage .bigPip {
-    top: 48%;
   }
   .loftSpeech::before {
     width: 13px;

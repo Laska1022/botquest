@@ -1,4 +1,5 @@
 import type { Pose } from './motion'
+import type { Matrix } from './geometry'
 import { clamp, focalLength } from './motion'
 const { PI, sin, cos } = Math
 const tau = 2 * PI
@@ -57,11 +58,13 @@ export function effects(
   reduced: boolean,
   charm: number,
   guest = 0,
+  orb?: Matrix,
 ) {
   const k = c.canvas.width / 500
   c.setTransform(k, 0, 0, k, 0, 0)
   c.clearRect(0, 0, 500, 500)
-  const lens = (focalLength(m, large) * 250) / (10.8 - m.z)
+  const focal = focalLength(m, large, guest) * 250
+  const lens = focal / (10.8 - m.z)
   const scale = lens * (1 - 0.38 * guest)
   const cx = 250 + (m.x - 0.84 * guest) * lens,
     cy = 250 - (m.y - 0.055 + 0.44 * guest) * lens
@@ -73,6 +76,29 @@ export function effects(
     halo(c, cx, cy, 238, 223, '#33b3f9', 0.16)
   }
   c.globalCompositeOperation = 'lighter'
+  if (orb) {
+    const projection = focal / (10.8 - orb[14])
+    const px = 250 + orb[12] * projection,
+      py = 250 - orb[13] * projection
+    const radius = projection * (1 - 0.38 * guest)
+    halo(c, px, py, 0.81 * radius, 0.81 * radius, '#ffac21', 0.75 * m.orb)
+    if (!reduced)
+      for (let i = 0; i < 8; i++) {
+        const phase = (age * 1.44 + i * 0.391) % 1
+        const a = i * 2.4 + age
+        const r = radius * (0.32 + phase * 0.36)
+        stamp(
+          c,
+          sparkle,
+          px + r * cos(a),
+          py + r * sin(a),
+          radius * 0.071,
+          '#fff3a8',
+          sin(phase * PI) * m.orb,
+          a,
+        )
+      }
+  }
   halo(c, x, y, 63, 65, '#1ca6fd', 0.52)
   halo(c, x, y + 15, 20, 58, '#79eaff', 0.76)
   if (!reduced) {

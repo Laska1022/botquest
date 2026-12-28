@@ -2,6 +2,10 @@
 
 ## Implemented
 
+- [Play with Pip](docs/screenshots/observatory.png) opens a WebGL 2 character with independent gaze, hands, wings, antenna and voice-driven mouth poses. Players can throw a star to either hand, choose tricks, talk, select a personality, unlock friendship badges and follow a five-stage mystery. SVG and reduced-motion alternatives use the same controls.
+- [My island](docs/screenshots/island-ru.png) adds six buildings, ten expeditions, eight arcade games, six growing friends, a two-event drawing editor, five pupils, four festivals and a field guide. The first tap on a plot builds it. Arrow keys move BIKO and the period key waits. See [controls and activities](README.md#my-island).
+- Optional per-pilot friendship and island fields extend the existing local saves. Older profiles load with defaults for new activities. Drawing files carry only bounded numeric commands and repeat settings.
+- The 78 local voice clips share one custom bilingual Sound voice. The observatory, island, buildings and planet atlases use [original ImageGen art](docs/ART_DIRECTION.md). The renderer generates the moving meshes, lighting, star and particles.
 - Static React and TypeScript game with illustrated worlds, animated SVG robot and objects, procedural sounds and reduced motion.
 - [Pip](docs/screenshots/teach-pip.png) checks plans and remembers difficulty with steps, turns and loops per pilot. Six teaching puzzles, predictions and run review use the mission interpreter. Settings control speech, sound and visibility separately. The workshop includes colors, antenna styles and a practice memory reset.
 - The [interactive spaceship](docs/screenshots/spaceship.png) links three rooms to 150 unique story victories. Existing saves get their repairs automatically. Players can ignite the engines, tend a plant, choose a destination, collect secret stars, repaint the ship, adopt a pet and launch it after all repairs.
@@ -18,17 +22,20 @@
 
 | Check | Result |
 | --- | --- |
-| Lint, type checking and Vite production build | Passed. Vite reports a 501 kB minified JavaScript bundle (171 kB gzip). |
-| Vitest | 631 passed, including save migration, practice, reference solutions and voice file checks |
+| Lint, type checking and Vite production build | Passed. Vite flags the single 637 kB JavaScript bundle (226 kB gzip) above its default warning threshold. |
+| Vitest | 695 passed, including save migration, rig bounds, star trajectories, audio envelopes, routes, references and drawing validation |
 | Campaign | 150 unique missions × 3 tracks solved by the game engine and Python round trip. All 45 debugging variants have broken starters. |
 | Generator validation | 600 passed across all worlds and tracks |
 | Guardians | All ten reference programs passed with blocks and after a Python round trip. |
-| Playwright on Windows | All 35 scenarios passed in Chromium. The six new scenarios also passed in Firefox, WebKit and Microsoft Edge. |
-| New gameplay checks | Guardian badge and companion, draft recovery after mini practice, five shared flights, Python projects and the existing certificate, adventure import and resume, Russian touch controls |
-| Portable HTML | Earned Coral's badge in Chromium offline and recovered it after a reload. |
+| Playwright on Windows | 184 passed. All 46 scenarios passed in each of Chromium, Edge, Firefox and WebKit. |
+| Russian offline playthrough in Edge | All ten alternate souvenirs, eight arcade wins, five pupils, four festivals, three hidden stars and BIKO’s scarf survived a reload. |
+| New gameplay checks | All ten expeditions, the six friends, eight arcade games, dance interruption, all festivals, robot school, drawing round trip, damaged imports, keyboard corrections, SVG fallback and Russian touch controls |
+| Animation | Hardware WebGL 2 in Edge on Intel Arc B580. Checked EN/RU, repeated throws, switching tricks, silence and reduced motion. Reviewed layouts at 320×568, 390×844 and 640×360. |
+| Static host | The service worker caches 116 files below a nested path. The test shuts the server down before reopening the game. |
+| Portable HTML | With network access blocked, a draft, a trick and a building survived reloads in EN and RU on all four browsers. Catch audio played in Chromium, Edge and Firefox. |
 | Screenshots | [World guardians](docs/screenshots/guardians.png), [desktop](docs/screenshots/first-steps.png), [spaceship](docs/screenshots/spaceship.png), [Teach Pip](docs/screenshots/teach-pip.png) |
 
-Run `npm run test:e2e` for the Chromium checks used by CI or `npm run test:browsers` for all four projects. Firefox uses touch input at phone viewport sizes without mobile browser emulation. The offline test stops the server for every browser and also sets the offline flag in Chromium, Firefox and Edge.
+Run `npm run test:e2e` for the Chromium checks used by CI or `npm run test:browsers` for all four projects. Firefox uses touch input at phone viewport sizes without mobile browser emulation. The offline test stops the server for every browser and also sets the offline flag in Chromium, Firefox and Edge. For drawing imports and standalone HTML in WebKit, block HTTP and HTTPS requests. Its offline flag also prevents reads from local files.
 
 ## Previous release checks
 
@@ -47,6 +54,6 @@ The spaceship release (`bd901d4`) passed 29 scenarios each in Chromium, Firefox,
 ## Remaining verification
 
 - Check Safari and physical Android, iPhone and iPad devices. The Windows WebKit run covers the engine only.
-- The standalone HTML file stalled on embedded WAV playback in Playwright’s Windows WebKit. The HTTP build played the same recordings in that browser. Use the HTTP build there. Russian has 14 recorded lines and two text-only prompts for review and loops. English has 16 recordings.
+- The standalone HTML file stalls on embedded WAV playback in Playwright’s Windows WebKit. Prefer the hosted game there. Russian has 38 recorded lines and two text-only prompts for review and loops. English has 40 recordings. The smallest viewports may need vertical scrolling.
 - Conduct classroom playtesting for reading load and puzzle difficulty. Automated solvability checks do not measure age suitability.
 - Custom puzzle imports check structure and bounds. A creator must use Test level to establish solvability. Browser storage can be cleared, so export saves before changing devices or origins.
