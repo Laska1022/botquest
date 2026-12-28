@@ -4,7 +4,7 @@ import { Icon } from '../Icon'
 import type { Lang } from '../types'
 import { moving, star, type Snapshot, type Trial } from './trials'
 
-function Nova() {
+export function Nova() {
   return (
     <g stroke="#292756" strokeWidth="2.5" strokeLinejoin="round">
       <path fill="#ffa026" d="M-15 0-30-19v-9l20 9H10l20-9v9L15 0Z" />

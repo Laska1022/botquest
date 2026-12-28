@@ -16,6 +16,7 @@ Start with three **Forward** blocks, then tap **Run**. The orange arrow points w
 - Keyboard users can Tab between controls. On a block, Shift + Up/Down moves it, Ctrl/Cmd + D duplicates it and Delete removes it. Ctrl/Cmd + Z undoes an edit.
 - Tap **Pip**, the yellow flying robot beside the mission, to check your plan. Pip predicts where BIKO will stop, highlights a tile and asks a question. You can check again after editing. Your blocks and star rating stay intact. Each check counts as a hint in the report. Use **Settings** to hide Pip or reduce motion.
 - **Hint** starts with a visual cue. More help is available on request. You can insert a partial solution or watch a guided solution without replacing your work. Demonstrations give no rewards.
+- After repeated attempts, **Mini practice** offers a short exercise related to the current problem or the next command. For example, if a gate blocks BIKO, try opening a door with a switch on a smaller board. **Continue story** returns to your original program. Practice has its own hints and leaves story scores and attempts alone.
 - Completing a mission earns a star and unlocks the next mission in that world. Finish without inserting a hint for the second star and meet the block target for the third. The efficiency target is optional in Story. Open the star or crystal counter for robot colors, accessories, repairs and badges.
 - **World map** allows starting any of the ten worlds. **Play modes** includes Story, Free play, Level editor, Daily challenge, Practice, Debugging and Optimization. The daily puzzle uses your local date.
 - **Settings** includes language, sound effects, reduced motion, players and the printable parent and teacher report. Explorer (6–7) uses small concrete puzzles, Adventurer (8–9, default) introduces decisions and loops, and Engineer (10–11) adds advanced requirements. You can change tracks freely.
@@ -32,10 +33,21 @@ Each story mission contributes one part, even if you replay it on another track 
 - In [Teach Pip](docs/screenshots/teach-pip.png), replace one block and see where the robot lands. Six puzzles cover steps, turns and loops. After repeated trouble with a topic, Pip suggests practice. **Workshop** lets you clear this memory, change Pip’s color and antenna, repaint the hull or choose a pet.
 - Add commands in a mission, then choose **Predict the stop** aboard the ship. Tap the tile you expect BIKO to reach. After an unsuccessful mission, use **Review my run** to step backward, scrub through the program or watch a slow replay. Reduced motion keeps manual stepping available.
 - **Star trials** offers a puzzle for each world. Try conveyors, portals, a moving ferry, patrols, batteries, weather and a programmable drone. In the two-robot puzzles, two players can take turns programming BIKO and Nova on one device before running their plans together.
-- **Python lab** starts with a single command and builds to a crystal scanner. Solve all six lessons to print a certificate. It uses the same limited robot language as the editor.
+- **Python lab** starts with a single command and builds to a crystal scanner. Solve the six basics to print a certificate. Under **Projects**, debug a route, use sensors, count cargo, recharge, define a function and finish a deep space survey. All twelve tasks use the same limited robot language as the editor.
+- **Two players** has five flights for one shared device. Program BIKO and choose **Ready**. Hand the device to the second pilot, who taps **My turn** to program Nova. Choose **Fly together** or use **Step** to run both programs. You can edit either route and keep the other one.
 - Progress on board belongs to the current pilot. These activities leave story awards and attempts unchanged. Unfinished trial and lab programs last until you leave that activity.
 
 Pip has 16 spoken English cues and 14 Russian ones, recorded for the game using a custom Sound voice. The general review cue and loop reminder use text in Russian. To keep the visual clues and turn speech off, clear **Settings → Pip’s voice**. All recordings are local.
+
+## World guardians
+
+Open **My spaceship → World guardians** or choose a guardian on the world map. Each of the ten worlds has an optional final puzzle with its own character. Help Coral light a beacon, count samples with Tally or restore the sun with Sol. Select a portrait and tap **Help** to start.
+
+![The ten guardians and Coral's lighthouse](docs/screenshots/guardians.png)
+
+You can solve these puzzles in blocks or in the Python editor. The interpreter accepts any program that meets the mission goals. Hints are free. Winning earns the guardian’s badge once. Choose **Bring along** to have that guardian join you on the island. Your robot pet can also travel beside BIKO.
+
+Story progress still covers 150 missions. Each track saves its guardian drafts separately, so you can go back to the story and return to a guardian later. The pilot report includes counts for guardians, team flights and Python exercises.
 
 ## Local data
 
@@ -85,6 +97,10 @@ For the full suite, install the Playwright browsers with `npx playwright install
 | `vite.config.ts`, `service-worker.js` | Relative asset paths and cache manifest built from output contents |
 
 ## Publish on GitHub Pages
+
+The current public site serves the root of the `gh-pages` branch. Push source changes to `main`, wait for **Check game**, then publish that commit’s `static-game` artifact at the root of `gh-pages`. Preserve `.nojekyll` and replace the previous build as a normal commit. The automatic Pages deployment triggers **Verify published game**. An open game tab may still use the previous offline cache. Close all game tabs and reopen the site, or restart the browser if needed. Keep site data to preserve saves.
+
+For a separate installation using the GitHub Actions deployment source, follow these steps.
 
 1. Ensure these files are on the default branch and GitHub Actions is available in the repository.
 2. Open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.

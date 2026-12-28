@@ -2,6 +2,8 @@ import { useId } from 'react'
 import { Biko, type Mood } from './Biko'
 import { Icon } from './Icon'
 import { WorldLife } from './WorldLife'
+import { GuardianFace } from './GuardianFace'
+import { Pet } from './ShipArt'
 import { asset } from './asset'
 import type { Level, State, Pos } from './types'
 export const themes = [
@@ -95,6 +97,8 @@ export function Scene({
   focus,
   walking,
   description,
+  buddy = 0,
+  pet = 0,
 }: {
   level: Level
   state: State
@@ -104,6 +108,8 @@ export function Scene({
   focus?: Pos
   walking: boolean
   description: string
+  buddy?: number
+  pet?: number
 }) {
   const uid = useId()
   const rows = s.grid.length,
@@ -119,6 +125,7 @@ export function Scene({
   const cells = s.grid.flatMap((row, y) => [...row].map((tile, x) => ({ tile, x, y })))
   const here = ({ x, y }: Pos) => x === s.x && y === s.y
   const last = level.id === '10-15'
+  const guardian = level.id.startsWith('guardian-')
   return (
     <svg
       viewBox="0 0 1000 800"
@@ -160,7 +167,27 @@ export function Scene({
               : 'hue-rotate(' + [0, 185, 26, -12, 100, 218, 145, 278, 52, 180][level.world - 1] + 'deg)',
         }}
       />
-      <WorldLife world={level.world} />
+      <WorldLife world={level.world} visitor={!guardian} />
+      {guardian && (
+        <g transform="translate(853 625)">
+          <ellipse cy="45" rx="61" ry="11" fill="#07183e66" />
+          <g className="questFriend">
+            <svg x="-72" y="-90" width="144" height="144">
+              <GuardianFace world={level.world} happy={mood === 'celebrate' || mood === 'happy'} />
+            </svg>
+          </g>
+        </g>
+      )}
+      {buddy > 0 && buddy !== (guardian ? level.world : 0) && (
+        <g transform="translate(342 658)">
+          <ellipse cy="27" rx="38" ry="8" fill="#091b5466" />
+          <g className="questFriend">
+            <svg x="-48" y="-58" width="96" height="96">
+              <GuardianFace world={buddy} happy />
+            </svg>
+          </g>
+        </g>
+      )}
       {cells.map(({ x, y }) => {
         const [a, b] = xy({ x, y }),
           goal = x === level.goal.x && y === level.goal.y,
@@ -278,6 +305,11 @@ export function Scene({
             <Biko dir={s.dir} mood={mood} paint={paint} hat={hat} />
           </svg>
         </g>
+        {pet > 0 && (
+          <svg x={s.dir === 3 ? 38 : -77} y="-39" width="39" height="39" className="fieldPet">
+            <Pet kind={pet} />
+          </svg>
+        )}
         <g
           transform={`translate(${[0, 59, 0, -59][s.dir]} ${[-115, -4, 30, -4][s.dir]}) rotate(${s.dir * 90})`}
         >

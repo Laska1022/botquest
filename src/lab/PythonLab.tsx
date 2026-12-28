@@ -5,6 +5,7 @@ import { Icon } from '../Icon'
 import { pair, translate } from '../strings'
 import type { Lang, Op } from '../types'
 import { checkExercise, exercises } from './exercises'
+import { projects } from './projects'
 import { LabBoard } from './LabBoard'
 import './lab.css'
 
@@ -13,8 +14,12 @@ type Draft = {
   answer: string
   misses: number
   hint: boolean
+  saved?: string
   check?: ReturnType<typeof checkExercise>
 }
+
+const all = [...exercises, ...projects]
+const split = exercises.length
 
 const prompts = {
   word: pair('Choose or type the missing word', 'Выбери или впиши слово'),
@@ -59,23 +64,27 @@ export function PythonLab({ lang, reduce, cleared, onClear }: Props) {
   const ru = lang === 'ru'
   const t = translate(lang)
   const done = (i: number) => !!(cleared & (1 << i))
-  const pending = exercises.findIndex((_, i) => !done(i))
-  const [index, select] = useState(Math.max(0, pending))
+  const remaining = (offset: number) => (offset ? projects : exercises).findIndex((_, i) => !done(i + offset))
+  const first = (offset: number) => offset + Math.max(0, remaining(offset))
+  const [index, select] = useState(() => first(0))
+  const project = projects[index - split]
+  const offset = project ? split : 0
+  const pending = remaining(offset)
   const [runId, setRunId] = useState(0)
   const [drafts, setDrafts] = useState<Draft[]>(() =>
-    exercises.map(() => ({ answer: '', misses: 0, hint: false })),
+    all.map((_, i) => ({ answer: projects[i - split]?.starter ?? '', misses: 0, hint: false })),
   )
   const nav = useRef<HTMLElement>(null)
   const draft = drafts[index]
   const { answer, misses, check } = draft
-  const exercise = exercises[index]
+  const exercise = all[index]
   const { mode, before, after, hints } = exercise
   const feedback = check && check.lang !== lang ? checkExercise(exercise, answer, lang) : check
   const win = feedback?.result?.win
-  const prompt = prompts[mode][lang]
+  const prompt = project ? (ru ? 'Доработай программу' : 'Edit the program') : prompts[mode][lang]
   const update = (patch: Partial<Draft>) =>
     setDrafts(drafts.map((d, i) => (i === index ? { ...d, ...patch } : d)))
-  const edit = (value: string) => update({ answer: value, check: undefined })
+  const edit = (value: string) => update({ answer: value, saved: undefined, check: undefined })
   function submit() {
     const attempt = checkExercise(exercise, answer, lang)
     const passed = attempt.result?.win
@@ -93,18 +102,40 @@ export function PythonLab({ lang, reduce, cleared, onClear }: Props) {
   }
   return (
     <div className={reduce ? 'bql reduced' : 'bql'} lang={lang}>
+      <div className="bql-tracks">
+        {[exercises, projects].map((track, i) => {
+          const start = i * split
+          const name = i ? (ru ? 'Проекты' : 'Projects') : ru ? 'Основы' : 'Basics'
+          return (
+            <button
+              key={i}
+              type="button"
+              aria-pressed={offset === start}
+              aria-label={name}
+              onClick={() => {
+                if (offset !== start) select(first(start))
+              }}
+            >
+              {name}
+              <small>
+                {track.filter((_, n) => done(start + n)).length}/{track.length}
+              </small>
+            </button>
+          )
+        })}
+      </div>
       <nav ref={nav} aria-label={t('missions')}>
-        {exercises.map((ex, i) => (
+        {(project ? projects : exercises).map((ex, i) => (
           <button
             type="button"
             key={i}
-            data-done={done(i)}
-            aria-current={i === index ? 'step' : undefined}
-            aria-label={`${i + 1}. ${ex.title[lang]}${done(i) ? '. ' + t('completed') : ''}`}
-            onClick={() => select(i)}
+            data-done={done(i + offset)}
+            aria-current={i + offset === index ? 'step' : undefined}
+            aria-label={`${i + 1}. ${ex.title[lang]}${done(i + offset) ? '. ' + t('completed') : ''}`}
+            onClick={() => select(i + offset)}
           >
             {i + 1}
-            {done(i) && <Icon name="check" size={15} />}
+            {done(i + offset) && <Icon name="check" size={15} />}
           </button>
         ))}
       </nav>
@@ -118,6 +149,12 @@ export function PythonLab({ lang, reduce, cleared, onClear }: Props) {
             lang={lang}
             result={feedback?.result}
           />
+          {project && (
+            <div className="bql-lesson-note">
+              <code>{project.concept}</code>
+              <p>{project.lesson[lang]}</p>
+            </div>
+          )}
         </div>
         <form
           onSubmit={(event) => {
@@ -125,11 +162,29 @@ export function PythonLab({ lang, reduce, cleared, onClear }: Props) {
             submit()
           }}
         >
-          <strong>{prompt}</strong>
+          <div className="bql-edit-title">
+            <strong>{prompt}</strong>
+            {project && (
+              <button
+                type="button"
+                disabled={answer === project.starter && draft.saved === undefined}
+                onClick={() =>
+                  update(
+                    draft.saved === undefined
+                      ? { answer: project.starter, saved: answer, check: undefined }
+                      : { answer: draft.saved, saved: undefined, check: undefined },
+                  )
+                }
+              >
+                <Icon name="reset" size={16} />
+                {draft.saved === undefined ? (ru ? 'К заготовке' : 'Starter') : ru ? 'Мой код' : 'My code'}
+              </button>
+            )}
+          </div>
           {mode === 'program' ? (
             <textarea
               {...textProps}
-              rows={7}
+              rows={project ? 10 : 7}
               maxLength={24000}
               dir="ltr"
               placeholder="# Python"
@@ -187,7 +242,7 @@ export function PythonLab({ lang, reduce, cleared, onClear }: Props) {
                   type="button"
                   className="action"
                   onClick={() => {
-                    select(pending)
+                    select(pending + offset)
                     nav.current?.querySelectorAll('button')[pending].focus()
                   }}
                 >
@@ -231,6 +286,31 @@ export function PythonLab({ lang, reduce, cleared, onClear }: Props) {
                   </span>
                 </div>
               ))}
+              {project && (
+                <>
+                  {[
+                    [
+                      'while robot.path_clear():',
+                      ru ? 'Пока путь свободен' : 'While the next square is free',
+                    ],
+                    ['while not robot.at_goal():', ru ? 'Пока не на финише' : 'Until BIKO reaches the goal'],
+                    ['if robot.on_station():', ru ? 'Если на станции' : 'If on a station'],
+                    ['robot.recharge()', label('charge', lang)],
+                    ['counter = 0', ru ? 'Обнулить счётчик' : 'Reset the counter'],
+                    ['counter += 1', ru ? 'Прибавить единицу' : 'Add one'],
+                    ['def fly(p):', ru ? 'Создать функцию' : 'Define a function'],
+                    ['for i in range(p):', ru ? 'Повторить p раз' : 'Repeat p times'],
+                    ['fly(2)', ru ? 'Вызвать функцию с p = 2' : 'Call with p = 2'],
+                    ['global counter', ru ? 'Общий счётчик в функции' : 'Shared counter in a function'],
+                  ].map(([code, name]) => (
+                    <div className="bql-command" key={code}>
+                      <code>{code}</code>
+                      <span>{name}</span>
+                    </div>
+                  ))}
+                  <p>{ui.codeLimits[lang]}</p>
+                </>
+              )}
               <p>
                 {ru
                   ? 'После двоеточия начни новую строку с отступом в четыре пробела.'
@@ -240,12 +320,19 @@ export function PythonLab({ lang, reduce, cleared, onClear }: Props) {
           )}
         </form>
       </div>
-      {pending < 0 ? (
+      {project && pending < 0 && (
+        <p className="bql-projects-done">
+          {ru ? 'Все шесть проектов готовы!' : 'All six projects complete!'}
+        </p>
+      )}
+      {remaining(0) < 0 ? (
         <Certificate lang={lang} />
       ) : (
         <div className="bql-lock">
           <Icon name="lock" size={18} />
-          {ru ? 'Пройди 6 заданий и получи диплом' : 'Finish all 6 challenges to earn a certificate'}
+          {ru
+            ? 'Пройди 6 заданий раздела «Основы» и получи диплом'
+            : 'Finish all 6 challenges in Basics to earn a certificate'}
         </div>
       )}
     </div>

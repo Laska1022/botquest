@@ -5,39 +5,44 @@
 - Static React and TypeScript game with illustrated worlds, animated SVG robot and objects, procedural sounds and reduced motion.
 - [Pip](docs/screenshots/teach-pip.png) checks plans and remembers difficulty with steps, turns and loops per pilot. Six teaching puzzles, predictions and run review use the mission interpreter. Settings control speech, sound and visibility separately. The workshop includes colors, antenna styles and a practice memory reset.
 - The [interactive spaceship](docs/screenshots/spaceship.png) links three rooms to 150 unique story victories. Existing saves get their repairs automatically. Players can ignite the engines, tend a plant, choose a destination, collect secret stars, repaint the ship, adopt a pet and launch it after all repairs.
-- Ten world visitors offer optional Star trials, including local two-robot cooperation and a boss. A hidden garden adds an eleventh puzzle. The Python lab uses the bounded parser for six challenges and unlocks a printable certificate.
+- Ten world visitors offer optional Star trials. A hidden garden adds an eleventh puzzle. Five additional two-player flights let pilots take turns planning separate routes and then run or step through both at once.
+- Each world has an optional [guardian](docs/screenshots/guardians.png). Earn a badge and invite the guardian to travel with BIKO. Guardian programs and rewards stay separate from story progress.
+- Ten short practice boards respond to repeated story mistakes. Returning to the campaign restores the original program and attempt count. The Python lab awards a printable certificate for its six basics and offers six more projects using the same bounded parser.
 - Ten worlds with 15 authored missions each. Explorer, Adventurer and Engineer share completion and keep distinct drafts. Mission lessons include bilingual explanations, guided previews, progressive hints, challenge and review exercises.
 - Tap, drag and keyboard block editor with nested loops, sensors, logic, counter and parameterized functions. The Python view and safe subset editor share the interpreter and execution trace.
-- Story, Free play, Daily challenge, Practice, Debugging, Optimization and a custom board editor with JSON import, export and temporary adventures of up to ten saved boards.
+- Story, Free play, Daily challenge, Practice, Debugging, Optimization and a custom board editor. Each pilot can save 24 named adventures, reorder up to ten stages, resume after a completed stage and share a puzzle file without pilot data.
 - Four local pilots with stars, crystals, repair progress, customization, badges, reporting, printing and progress transfer.
-- Relative static build, offline cache, icons, manifest, optional single-file build, CI and manually dispatched Pages deployment.
+- Relative static build, offline cache, icons, manifest, optional single-file build and CI. The current GitHub Pages site serves the root of the `gh-pages` branch.
 
 ## Local verification
 
 | Check | Result |
 | --- | --- |
-| Clean npm ci with Node 24, lint, type checking and Vite production build | Passed |
-| Vitest | 587 passed, including save migration, practice, reference solutions and voice file checks |
+| Lint, type checking and Vite production build | Passed. Vite reports a 501 kB minified JavaScript bundle (171 kB gzip). |
+| Vitest | 631 passed, including save migration, practice, reference solutions and voice file checks |
 | Campaign | 150 unique missions × 3 tracks solved by the game engine and Python round trip. All 45 debugging variants have broken starters. |
 | Generator validation | 600 passed across all worlds and tracks |
-| Playwright 1.57 on Windows | 29 scenarios passed in each of Chromium 143.0.7499.4, Firefox 144.0.2, WebKit 26.0 and installed Microsoft Edge 159.0.4402.78, including targeted reruns described below |
-| Gameplay | All 11 Star trials, six Pip puzzles, six Python challenges, prediction and replay, touch, keyboard, speech and mute, pause on the last step, old pilot import and export, launch, custom adventures and story draft recovery |
+| Guardians | All ten reference programs passed with blocks and after a Python round trip. |
+| Playwright on Windows | All 35 scenarios passed in Chromium. The six new scenarios also passed in Firefox, WebKit and Microsoft Edge. |
+| New gameplay checks | Guardian badge and companion, draft recovery after mini practice, five shared flights, Python projects and the existing certificate, adventure import and resume, Russian touch controls |
+| Portable HTML | Earned Coral's badge in Chromium offline and recovered it after a reload. |
+| Screenshots | [World guardians](docs/screenshots/guardians.png), [desktop](docs/screenshots/first-steps.png), [spaceship](docs/screenshots/spaceship.png), [Teach Pip](docs/screenshots/teach-pip.png) |
+
+Run `npm run test:e2e` for the Chromium checks used by CI or `npm run test:browsers` for all four projects. Firefox uses touch input at phone viewport sizes without mobile browser emulation. The offline test stops the server for every browser and also sets the offline flag in Chromium, Firefox and Edge.
+
+## Previous release checks
+
+The spaceship release (`bd901d4`) passed 29 scenarios each in Chromium, Firefox, WebKit and Microsoft Edge on Windows. The following additional results are from that release.
+
+| Check | Result |
+| --- | --- |
 | Offline web build | 63 files cached under `/learn/game/`. After server shutdown the service worker served the game, the ship opened, a Spaceport draft survived a second reload and both language recordings were retrievable. |
 | Portable HTML | Mission one, draft recovery and the ship worked in four browsers with network access blocked. Voice playback was confirmed in Chromium, Edge and Firefox. See the WebKit limitation below. |
 | Layout checks | English and Russian at 360×800, 390×844, 412×915, 768×1024, 1024×768, 1366×768, 1920×1080, 2560×1440 and 844×390 |
-| Production screenshots | [Desktop](docs/screenshots/first-steps.png), [spaceship](docs/screenshots/spaceship.png), [Teach Pip](docs/screenshots/teach-pip.png) |
-
-The first four-browser pass completed 114 of 116 cases. WebKit needed more than 30 seconds to play all 11 trials and its media requests were invisible to the request listener. The trial test now allows 90 seconds and the audio test checks actual playback events. Both updated cases passed in all four browsers. The certificate was also checked in Chromium print preview.
-
-Run `npm run test:e2e` for the Chromium checks used by CI or `npm run test:browsers` for all four projects. Firefox uses touch input at phone viewport sizes without mobile browser emulation. With Playwright’s offline flag enabled, WebKit aborted navigation on Windows. The test stops the server for every browser and also sets the offline flag in Chromium, Firefox and Edge.
 
 ## Published game
 
-The following observations apply to the earlier published revision. The spaceship and voice update is local.
-
-On 2026-12-28, [BotQuest on GitHub Pages](https://laska1022.github.io/botquest/) returned HTTP 200. The published JavaScript and CSS matched the SHA-256 hashes of the local build from `757561b`. In separate Chromium sessions, Pip gave advice in English on desktop and in Russian with emulated touch. Both sessions reached mission two and restored it after a reload.
-
-The live site also cached all 33 expected URLs in a fresh Chromium session. With that session offline, the service worker handled both reloads. Pip gave a hint, mission one was playable to completion and mission two reopened with the saved Forward block.
+[Play BotQuest on GitHub Pages](https://laska1022.github.io/botquest/). The [published game check](https://github.com/Laska1022/botquest/actions/workflows/verify-pages.yml) runs after a successful Pages deployment. For an upgrade check, keep an existing browser profile with a completed mission, a saved program and some ship progress. Reopen the site after closing its other tabs and check that all three are still present.
 
 ## Remaining verification
 

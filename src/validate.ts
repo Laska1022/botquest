@@ -1,7 +1,10 @@
 import { strict as assert } from 'node:assert'
 import { adapt, campaign, generate, worlds } from './levels'
 import { learningModes, verify } from './campaign/check'
+import { guardianLevel } from './guardians'
 
+for (let i = 1; i <= 10; i++) verify(guardianLevel(i))
+console.log('10 Guardian challenges verified with blocks and Python.')
 assert.equal(worlds.length, 10)
 assert.equal(campaign.length, 150)
 assert.equal(new Set(campaign.map((l) => l.id)).size, campaign.length)

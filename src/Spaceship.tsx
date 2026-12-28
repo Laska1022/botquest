@@ -10,10 +10,14 @@ import { pair, translate } from './strings'
 import type { Level, Program } from './types'
 import { StarTrials } from './orbit/StarTrials'
 import { PythonLab } from './lab/PythonLab'
+import { GuardianAtlas } from './GuardianAtlas'
+import { TeamFlight } from './orbit/TeamFlight'
 import './spaceship.css'
 
 const titles = {
   deck: pair('My spaceship', 'Мой корабль'),
+  atlas: pair('World guardians', 'Стражи миров'),
+  team: pair('Two players', 'Два игрока'),
   teach: pair('Teach Pip', 'Научи Пипа'),
   trials: pair('Star trials', 'Испытания'),
   lab: pair('Python lab', 'Уроки Python'),
@@ -38,7 +42,13 @@ const petPrices = [0, 1, 4, 10]
 function Workshop({ lang, crew, change, companion, say, p }: { p: Profile } & CoachProps) {
   const ru = lang === 'ru'
   const [greeting, setGreeting] = useState<Line>('hello')
-  const unlocked = total(p).done + countBits(crew.taught) + countBits(crew.trials) + countBits(crew.lab)
+  const unlocked =
+    total(p).done +
+    countBits(crew.taught) +
+    countBits(crew.trials) +
+    countBits(crew.lab) +
+    countBits(crew.team) +
+    countBits(crew.guardians)
   const palette = (colors: string[], key: 'hull' | 'color', name: string) => (
     <div className="row">
       {colors.map((color, i) => (
@@ -141,6 +151,8 @@ function Workshop({ lang, crew, change, companion, say, p }: { p: Profile } & Co
 type Props = CoachProps & {
   p: Profile
   start: Destination
+  atlasWorld: number
+  playGuardian: (world: number) => void
   level: Level
   code: Program
   go: (where: 'map' | 'build' | 'wardrobe') => void
@@ -366,7 +378,9 @@ export function Spaceship(props: Props) {
                   titles.trials[lang],
                   countBits(crew.trials) + (crew.secrets === 7 ? '/11' : '/10'),
                 ],
-                ['lab', 'edit', titles.lab[lang], countBits(crew.lab) + '/6'],
+                ['lab', 'edit', titles.lab[lang], countBits(crew.lab) + '/12'],
+                ['atlas', 'cup', titles.atlas[lang], countBits(crew.guardians) + '/10'],
+                ['team', 'free', titles.team[lang], countBits(crew.team) + '/5'],
               ] as const
             ).map(([id, icon, name, score]) => (
               <button key={id} aria-label={name} onClick={() => board(id)}>
@@ -425,8 +439,24 @@ export function Spaceship(props: Props) {
             )}
           </div>
         </>
+      ) : view === 'atlas' ? (
+        <GuardianAtlas
+          crew={crew}
+          lang={lang}
+          change={change}
+          world={props.atlasWorld}
+          play={props.playGuardian}
+        />
       ) : (
         <div className="shipActivity">
+          {view === 'team' && (
+            <TeamFlight
+              lang={lang}
+              reduce={reduce}
+              cleared={crew.team}
+              onClear={(i) => change({ team: crew.team | (1 << i) })}
+            />
+          )}
           {view === 'studio' && <Workshop {...props} />}
           {view === 'teach' && <TeachPip {...props} />}
           {view === 'trials' && (

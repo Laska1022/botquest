@@ -257,8 +257,11 @@ export function simulate(t: Trial, plan: Plan) {
       }
       next.a = walk(prev.a, step?.move)
       if (team && !next.fault) next.b = walk(prev.b, plan[1][k])
-      if (map[next.a] === '~') next.a = moving(map, '~', next.tick)
-      if (next.a === moving(map, '!', next.tick)) next.fault = 'patrol'
+      const ferry = moving(map, '~', next.tick)
+      if (map[next.a] === '~') next.a = ferry
+      if (map[next.b] === '~') next.b = ferry
+      const crab = moving(map, '!', next.tick)
+      if (crab !== -1 && (next.a === crab || next.b === crab)) next.fault = 'patrol'
       if (team && (next.a === next.b || (next.a === prev.b && next.b === prev.a))) next.fault = 'collision'
       if (next.fault) {
         frames.push({ ...prev, focus, fault: next.fault })

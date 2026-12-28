@@ -8,6 +8,8 @@ import { translate, type Key, stories } from './strings'
 import { type Profile, total, readProfile, file } from './progress'
 import { Ship, themes, tones } from './Scene'
 import { asset } from './asset'
+import { GuardianGate } from './GuardianAtlas'
+import { countBits } from './crew'
 
 export function Modal({
   title,
@@ -72,8 +74,9 @@ export function WorldMap({
   p,
   level,
   choose,
+  guardian,
   practice = false,
-}: { level: Level; choose: (i: number) => void; practice?: boolean } & Props) {
+}: { level: Level; choose: (i: number) => void; practice?: boolean; guardian: (w: number) => void } & Props) {
   const [world, set] = useState(level.world - 1)
   const t = translate(l)
   return (
@@ -107,6 +110,7 @@ export function WorldMap({
             {world + 1}. {worlds[world][l]}
           </h3>
           <p>{stories[world][l]}</p>
+          <GuardianGate world={world + 1} crew={p.crew} lang={l} play={guardian} />
           <div className="missions">
             {campaign.slice(world * 15, world * 15 + 15).map((a, i) => {
               const locked = i > 0 && !p.records[world + 1 + '-' + i]?.stars
@@ -249,6 +253,10 @@ export function Report({
       </h3>
       <p>
         {t('completed')} {done}/150 · {t('time')} {Math.round(p.seconds / 6) / 10}
+      </p>
+      <p>
+        {t('atlas')} {countBits(p.crew.guardians)}/10 · {t('team')} {countBits(p.crew.team)}/5 · Python{' '}
+        {countBits(p.crew.lab)}/12
       </p>
       <table>
         <thead>

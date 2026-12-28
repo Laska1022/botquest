@@ -3,6 +3,12 @@ export const pair = (en: string, ru: string): Local => ({ en, ru })
 const t = pair
 const strings = {
   spaceship: t('My spaceship', 'Мой корабль'),
+  atlas: t('World guardians', 'Стражи миров'),
+  guardian: t('Guardian', 'Страж'),
+  team: t('Two players', 'Два игрока'),
+  badge: t('Guardian badge', 'Значок стража'),
+  warmup: t('Mini practice', 'Разминка'),
+  trained: t('Ready to try again!', 'Можно пробовать снова!'),
   adventure: t('My adventure', 'Моё приключение'),
   finishAdventure: t('Adventure complete!', 'Приключение пройдено!'),
   pipSpeech: t('Pip’s voice', 'Голос Пипа'),

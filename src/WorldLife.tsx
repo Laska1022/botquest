@@ -144,7 +144,7 @@ export function Visitor({
   )
 }
 
-export function WorldLife({ world }: { world: number }) {
+export function WorldLife({ world, visitor = true }: { world: number; visitor?: boolean }) {
   const fall = [1, 2, 3, 4, 6].includes(world)
   return (
     <g aria-hidden>
@@ -162,14 +162,16 @@ export function WorldLife({ world }: { world: number }) {
           <path d="M-52 90Q-46 64-24 83Q-17 64 3 86Q32 65 43 96Q-3 112-54 98Z" fill="#c5fbff" />
         </g>
       )}
-      <g transform="translate(852 587)">
-        <g className="islandFriend">
-          <ellipse cy="70" rx="39" ry="8" fill="#0c315b44" />
-          <svg x="-45" y="-9" width="94" height="85">
-            <Friend world={world} />
-          </svg>
+      {visitor && (
+        <g transform="translate(852 587)">
+          <g className="islandFriend">
+            <ellipse cy="70" rx="39" ry="8" fill="#0c315b44" />
+            <svg x="-45" y="-9" width="94" height="85">
+              <Friend world={world} />
+            </svg>
+          </g>
         </g>
-      </g>
+      )}
     </g>
   )
 }

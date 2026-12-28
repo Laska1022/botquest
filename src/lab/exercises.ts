@@ -5,7 +5,7 @@ import { ops, type Board, type Lang, type Local } from '../types'
 const t = (en: string, ru: string): Local => ({ en, ru })
 const move = 'robot.move_forward()'
 
-function route(...grid: string[]): Board {
+export function route(...grid: string[]): Board {
   return {
     grid,
     start: { x: 0, y: 0, dir: 1 },
@@ -17,7 +17,7 @@ function route(...grid: string[]): Board {
   }
 }
 
-type Exercise = {
+export type Exercise = {
   mode: 'word' | 'line' | 'program'
   board: Board
   title: Local

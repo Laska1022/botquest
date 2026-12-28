@@ -2,8 +2,11 @@ import { ops, type Board, type Level, type Mode, type Program } from './types'
 import { adapt, campaign, generate } from './levels'
 import { translate } from './strings'
 import { run } from './engine'
+import { guardianLevel } from './guardians'
+import { warmupLevel } from './warmup'
 
-export type Game = 'story' | 'daily' | 'practice' | 'optimize' | 'debug' | 'free' | 'custom'
+export type Game =
+  'story' | 'daily' | 'practice' | 'optimize' | 'debug' | 'free' | 'custom' | 'guardian' | 'warmup'
 const free: Board = {
   start: { x: 0, y: 2, dir: 1 },
   goal: { x: 4, y: 2 },
@@ -24,6 +27,8 @@ export function puzzle(
   seed = Math.floor(Math.random() * 1e8),
 ): Level {
   if (game === 'story') return adapt(campaign[index], mode)
+  if (game === 'guardian') return guardianLevel(index)
+  if (game === 'warmup') return warmupLevel(index)
   if (game === 'free' || game === 'custom') {
     const b = board || free
     function objective(t: ReturnType<typeof translate>) {

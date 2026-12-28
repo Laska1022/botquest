@@ -18,6 +18,81 @@
   gap: clamp(4px, 1.5cqi, 12px);
   margin: 6px auto 18px;
 }
+.bql-tracks,
+.bql-edit-title,
+.bql-edit-title button,
+.bql-tracks button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bql-tracks {
+  margin: 4px auto 12px;
+  max-width: 520px;
+  padding: 4px;
+  background: #edf1ff;
+  border-radius: 18px;
+}
+.bql-tracks button {
+  flex: 1;
+  min-height: 44px;
+  justify-content: center;
+  color: #303e79;
+  border-radius: 14px;
+}
+.bql-tracks small {
+  padding: 1px 7px;
+  border-radius: 12px;
+  background: #ffffff45;
+}
+.bql-tracks [aria-pressed='true'] {
+  background: #5046ae;
+  color: white;
+}
+.bql-edit-title {
+  justify-content: space-between;
+}
+.bql-edit-title button {
+  padding: 8px;
+  min-height: 42px;
+  color: #2658af;
+  border-radius: 12px;
+  background: #edf4ff;
+  font-size: 14px;
+}
+.bql-edit-title button:disabled {
+  color: #59657d;
+  background: #f2f4f7;
+}
+.bql-lesson-note {
+  margin-top: 12px;
+  background: #f3f0ff;
+  padding: 12px;
+  border-radius: 16px;
+}
+.bql-lesson-note code {
+  color: #423597;
+}
+.bql-lesson-note p {
+  margin-bottom: 0;
+}
+.bql-tile [data-station='true'] {
+  border-radius: 100%;
+  background: #005fab;
+  color: #ffe964;
+  padding: 3%;
+}
+.bql-readout {
+  color: #fff4c0;
+  background: #18254c;
+  border-radius: 15px;
+  padding: 5px 12px;
+}
+.bql-projects-done {
+  text-align: center;
+  color: #046143;
+}
 .bql nav button,
 .bql-choices button {
   min-height: 44px;

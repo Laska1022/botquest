@@ -8,13 +8,14 @@ import { type Board, type Lang, type Op, ops } from './types'
 import { explain, parseBoard } from './engine'
 import { builderText as txt } from './builderText'
 import { blank, brushes, loadLibrary, paint, resize, shares, type Brush } from './builderModel'
+import { AdventureBuilder } from './adventureBuilder'
 import './builder.css'
 
 type Props = {
   lang: Lang
   onPlay: (board: Board) => void
   profile: number
-  onAdventure: (boards: Board[]) => void
+  onAdventure: (boards: Board[], start?: number, title?: string) => void
 }
 type Message = keyof typeof txt | 'board'
 
@@ -54,7 +55,6 @@ const directions = ['north', 'east', 'south', 'west'] as const
 const arrows = ['↑', '→', '↓', '←']
 
 function StageEditor({ lang, onPlay, profile, onAdventure }: Props) {
-  const [route, setRoute] = useState<Board[]>([])
   const key = 'botquest.builder.' + profile
   const [library, setLibrary] = useState(() => {
     try {
@@ -347,41 +347,14 @@ function StageEditor({ lang, onPlay, profile, onAdventure }: Props) {
           </select>
         </label>
       )}
-      {saves.length > 0 && (
-        <details className="voyageBuilder">
-          <summary>{lang === 'ru' ? 'Моё приключение' : 'My adventure'}</summary>
-          <p>
-            {lang === 'ru'
-              ? 'Добавляй сохранённые уровни по порядку. Сыграйте вместе на одном устройстве.'
-              : 'Add saved levels in order. Play together on this device.'}
-          </p>
-          <div className="row">
-            {saves.map((saved, i) => (
-              <button
-                className="action"
-                key={i}
-                disabled={route.length >= 10}
-                onClick={() => setRoute([...route, saved])}
-              >
-                <Icon name="plus" size={16} />
-                {t('level')} {saves.length - i}
-              </button>
-            ))}
-          </div>
-          <div className="row">
-            {route.map((saved, i) => (
-              <button key={i} className="action" onClick={() => setRoute(route.filter((_, j) => i !== j))}>
-                {i + 1}. {t('level')} {saves.length - saves.indexOf(saved)}
-                <Icon name="close" size={16} />
-              </button>
-            ))}
-          </div>
-          <button className="action primary" disabled={!route.length} onClick={() => onAdventure(route)}>
-            <Icon name="play" size={17} />
-            {lang === 'ru' ? 'Начать приключение' : 'Start adventure'} · {route.length}/10
-          </button>
-        </details>
-      )}
+      <AdventureBuilder
+        lang={lang}
+        profile={profile}
+        saves={saves}
+        draft={b}
+        edit={(board) => replace(board, 'imported')}
+        onAdventure={onAdventure}
+      />
     </section>
   )
 }

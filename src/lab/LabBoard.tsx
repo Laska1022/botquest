@@ -19,6 +19,13 @@ export function LabBoard({ board, lang, result }: { board: Board; lang: Lang; re
   const direction = t((['north', 'east', 'south', 'west'] as const)[s.dir])
   const position = (x: number, y: number) => `${x + 1} / ${y + 1}`
   const cells = s.grid.flatMap((row, y) => [...row].map((tile, x) => ({ tile, x, y })))
+  const station = lang === 'ru' ? 'Зарядная станция' : 'Charging station'
+  const readout =
+    board.counterGoal !== undefined
+      ? t('counter') + ' ' + s.counter + ' / ' + board.counterGoal
+      : board.grid.some((row) => row.includes('E'))
+        ? t('energy') + ' ' + s.energy + ' / ' + board.energy
+        : ''
   const description = [
     t('here') + ' ' + position(s.x, s.y) + ', ' + direction,
     t('star') + ' ' + position(board.goal.x, board.goal.y),
@@ -26,7 +33,9 @@ export function LabBoard({ board, lang, result }: { board: Board; lang: Lang; re
       .filter(({ tile }) => tile !== '.')
       .map(
         ({ tile, x, y }) =>
-          (tile === 'C' ? t('gems') : lang === 'ru' ? 'Камень' : 'Rock') + ' ' + position(x, y),
+          (tile === 'C' ? t('gems') : tile === 'E' ? station : lang === 'ru' ? 'Камень' : 'Rock') +
+          ' ' +
+          position(x, y),
       ),
   ].join('. ')
   const action = current ? label(current.block.op, lang) : t('start')
@@ -48,9 +57,9 @@ export function LabBoard({ board, lang, result }: { board: Board; lang: Lang; re
             <div className="bql-tile" key={y * columns + x} data-goal={goal} data-rock={tile === '#'}>
               {tile === '#' && <img src={asset('rock0.webp')} alt="" />}
               {goal && !here && <Icon name="star" />}
-              {tile === 'C' && (
-                <span className={here ? 'bql-under' : ''}>
-                  <Icon name="crystal" />
+              {(tile === 'C' || tile === 'E') && (
+                <span className={here ? 'bql-under' : ''} data-station={tile === 'E'}>
+                  <Icon name={tile === 'E' ? 'bolt' : 'crystal'} />
                 </span>
               )}
               {here && (
@@ -68,6 +77,7 @@ export function LabBoard({ board, lang, result }: { board: Board; lang: Lang; re
           )
         })}
       </div>
+      {readout && <strong className="bql-readout">{readout}</strong>}
       {frames.length > 0 && (
         <label className="bql-trace">
           <span>
@@ -79,7 +89,9 @@ export function LabBoard({ board, lang, result }: { board: Board; lang: Lang; re
             max={frames.length}
             value={step}
             aria-label={lang === 'ru' ? 'Шаг программы' : 'Program step'}
-            aria-valuetext={step + ' / ' + frames.length + ' · ' + action + '. ' + description}
+            aria-valuetext={
+              step + ' / ' + frames.length + ' · ' + action + '. ' + description + '. ' + readout
+            }
             onChange={(e) => seek(e.target.valueAsNumber)}
           />
         </label>

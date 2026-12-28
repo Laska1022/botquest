@@ -10,6 +10,9 @@ export type Crew = {
   taught: number
   trials: number
   lab: number
+  guardians: number
+  buddy: number
+  team: number
   practice: number[]
 }
 
@@ -24,6 +27,9 @@ export function newCrew(): Crew {
     taught: 0,
     trials: 0,
     lab: 0,
+    guardians: 0,
+    buddy: 0,
+    team: 0,
     practice: [0, 0, 0],
   }
 }
@@ -46,12 +52,16 @@ export function readCrew(data: unknown): Crew {
     secrets: 7,
     taught: 63,
     trials: 2047,
-    lab: 63,
+    lab: 4095,
+    guardians: 1023,
+    buddy: 10,
+    team: 31,
   }
   for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
     if (key in source) crew[key] = checked(source[key], limits[key])
   }
   if (crew.secrets !== 7) crew.trials &= 1023
+  if (crew.buddy && !(crew.guardians & (1 << (crew.buddy - 1)))) crew.buddy = 0
   if ('practice' in source) {
     if (!Array.isArray(source.practice) || source.practice.length !== 3) throw Error()
     crew.practice = source.practice.map((n) => checked(n, 6))

@@ -52,7 +52,7 @@ export function readProfile(json: string, local = false): Profile {
     p.records[id] = { attempts: r.attempts, stars: r.stars, hints: r.hints, gems: r.gems, world: r.world }
   }
   for (const [id, code] of Object.entries(programs)) {
-    if (!/^(explorer|adventurer|engineer)-\d+-\d+$/.test(id)) throw Error()
+    if (!/^(explorer|adventurer|engineer)-(?:\d+-\d+|guardian-(?:[1-9]|10)-1)$/.test(id)) throw Error()
     p.programs[id] = parseProgram(JSON.stringify(code))
   }
   if (assisted && typeof assisted === 'object' && !Array.isArray(assisted)) {

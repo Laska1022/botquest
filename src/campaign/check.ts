@@ -11,7 +11,8 @@ export const learningModes = ['explorer', 'adventurer', 'engineer'] as const
 export function verify(level: Level) {
   const { id, world, index, title, objective, concept, hints, solution, starter, target, ...board } = level
   const where = id + ' ' + title.en
-  assert.ok(index >= 1 && index <= 15 && world >= 1 && world <= 10, where)
+  const guardian = id === 'guardian-' + world + '-1'
+  assert.ok((guardian ? index === 16 : index >= 1 && index <= 15) && world >= 1 && world <= 10, where)
   assert.equal(hints.length, 4, where)
   for (const t of [title, objective, concept, ...hints]) {
     assert.ok(/[a-z]/i.test(t.en) && /[а-яё]/i.test(t.ru), where)

@@ -1,0 +1,109 @@
+.team-flight nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.team-flight h3:focus {
+  outline: none;
+}
+.team-flight .orbit-readout {
+  flex-wrap: wrap;
+  padding-inline: 10px;
+  font-size: 0.92rem;
+}
+.team-flight .orbit-readout span {
+  gap: 4px;
+}
+.flight-silver svg {
+  filter: grayscale(1) brightness(1.14);
+}
+.team-flight .orbit-play button:first-child {
+  flex: 2;
+}
+.team-flight .orbit-play button:last-child {
+  flex: 1;
+}
+.flight-line b,
+.flight-portrait,
+.flight-handoff > div,
+.flight-handoff,
+.flight-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.flight-line b {
+  justify-content: flex-start;
+}
+.flight-portrait {
+  flex: none;
+  width: 46px;
+  aspect-ratio: 1;
+  background: #ccedff;
+  border: 2px solid white;
+  box-shadow: 0 2px 0 #aec5dd;
+  border-radius: 50%;
+  padding: 2px;
+}
+.flight-portrait svg {
+  width: 100%;
+  overflow: visible;
+}
+.flight-line.flight-nova .flight-portrait,
+.flight-handoff .flight-portrait:last-child {
+  background: #ffdfa2;
+}
+.flight-line.flight-nova.orbit-current {
+  background: #fff5e0;
+  border-color: #ffa35a;
+}
+.flight-target {
+  grid-column: 1 / -1;
+  color: #395875;
+  font-size: 0.94rem;
+}
+.flight-block {
+  background: #dce9ff;
+  color: #183f7e;
+  border-radius: 10px;
+  min-height: 35px;
+  min-width: 35px;
+  padding: 3px 7px;
+  font-size: 1.12rem;
+}
+.flight-nova .flight-block:not(.orbit-focus) {
+  background: #ffdfae;
+  color: #773700;
+}
+.team-flight .flight-ready {
+  width: 100%;
+  font-size: 1.08rem;
+  margin-bottom: 7px;
+}
+.flight-handoff {
+  background: linear-gradient(145deg, #dff7ff, #eae9ff);
+  text-align: center;
+  flex-direction: column;
+  border-radius: 22px;
+  padding: 26px 12px;
+  gap: 14px;
+}
+.flight-handoff .flight-portrait {
+  width: clamp(62px, 19cqw, 102px);
+  padding: 6px;
+}
+.flight-handoff strong {
+  font-size: 1.25rem;
+}
+.flight-handoff p {
+  max-width: 34ch;
+  margin: 0;
+}
+.flight-handoff button {
+  width: min(100%, 250px);
+}
+@container (max-width: 360px) {
+  .team-flight .orbit-readout {
+    font-size: 0.8rem;
+    padding-inline: 6px;
+  }
+}

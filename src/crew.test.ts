@@ -27,6 +27,7 @@ test('old pilots retain every draft, even out-of-order repairs, with no duplicat
 test('pilot exports bound every ship field and discard unknown keys', () => {
   const p = fresh()
   p.crew = {
+    ...newCrew(),
     color: 4,
     crest: 2,
     hull: 3,
@@ -44,7 +45,10 @@ test('pilot exports bound every ship field and discard unknown keys', () => {
     { crest: 3 },
     { trials: -1 },
     { taught: 64 },
-    { lab: 64 },
+    { lab: 4096 },
+    { guardians: 1024 },
+    { buddy: 11 },
+    { team: 32 },
     { pet: 4 },
     { hull: '3' },
     { plant: null },

@@ -7,6 +7,10 @@ import { Icon } from './Icon'
 import { Scene, Ship, themes, tones } from './Scene'
 import { Visitor } from './WorldLife'
 import { Builder } from './Builder'
+import { markAdventure } from './adventure'
+import { GuardianGate, GuardianWin } from './GuardianAtlas'
+import { guardians } from './guardians'
+import { pickWarmup } from './warmup'
 import { Editor, label, CommandIcon } from './Editor'
 import { tips } from './editorStrings'
 import { summary } from './EditorTools'
@@ -79,7 +83,9 @@ export function App() {
   const [speech, setSpeech] = useState(get('speech') !== '0')
   const say = usePipVoice(lang, companion && speech && sound)
   const [shipPage, setShipPage] = useState<Destination>('deck')
+  const [atlasWorld, selectAtlas] = useState(1)
   const [voyage, setVoyage] = useState<Board[]>([])
+  const [voyageTitle, setVoyageTitle] = useState<string>()
   const [chapter, setChapter] = useState(0)
   const [fromWin, returnToWin] = useState(false)
   const [newPart, foundPart] = useState(false)
@@ -90,9 +96,12 @@ export function App() {
   const { id, world, index, solution } = level,
     wi = world - 1
   const main = game === 'story',
+    guardian = game === 'guardian',
+    warmup = game === 'warmup',
     custom = game === 'custom',
     free = game === 'free',
     challenge = !custom && !free
+  const scored = challenge && !guardian && !warmup
   const traveling = custom && voyage.length > 0
   const moreChapters = traveling && chapter + 1 < voyage.length
   const final = main && id === '10-15',
@@ -159,8 +168,8 @@ export function App() {
     ' / ' +
     (level.goal.y + 1)
   const extras = [
-    (world === 9 || final) && level.collectAll ? t('collect') : '',
-    (world === 9 || final) && level.activateAll ? t('activate') : '',
+    (world === 9 || final) && !guardian && level.collectAll ? t('collect') : '',
+    (world === 9 || final) && !guardian && level.activateAll ? t('activate') : '',
     level.required?.length ? t('use') + ' ' + level.required.map((op) => label(op, lang)).join(', ') : '',
     level.maxBlocks ? t('limit') + ' ' + level.maxBlocks : '',
     level.counterGoal !== undefined ? t('counter') + ' = ' + level.counterGoal : '',
@@ -207,7 +216,8 @@ export function App() {
   function customize(changes: Partial<Crew>) {
     setP((current) => ({ ...current, crew: { ...current.crew, ...changes } }))
   }
-  function board(page: Destination = 'deck') {
+  function board(page: Destination = 'deck', destination = world) {
+    selectAtlas(destination)
     returnToWin(panel === 'win')
     setShipPage(page)
     open('spaceship')
@@ -238,10 +248,11 @@ export function App() {
     assist(g === 'story' && !!player.assisted[key(player, l)])
     setSession((n) => n + 1)
   }
-  function sail(route: Board[], i = 0) {
+  function sail(route: Board[], i = 0, title?: string) {
     loadGame('custom', 0, route[i])
     setVoyage(route)
     setChapter(i)
+    setVoyageTitle(title)
   }
   function markAssistance(value: boolean) {
     assist(value)
@@ -255,10 +266,10 @@ export function App() {
     setCode(program)
     reset()
     if (!program.length && assisted) markAssistance(false)
-    if (main) patch({ programs: { ...p.programs, [key(p, level)]: program } })
+    if (main || guardian) patch({ programs: { ...p.programs, [key(p, level)]: program } })
   }
   function stat(attempts: number, hints: number, value = 0) {
-    if (!challenge) return
+    if (!scored) return
     setP((current) => {
       const r = current.records[id] ?? { attempts: 0, hints: 0, world, stars: 0, gems: 0 }
       const loot = level.grid.join('').split('C').length - s.grid.join('').split('C').length
@@ -287,8 +298,14 @@ export function App() {
       if (first) say(final ? 'home' : 'win')
     }
     if (trace.demo || !trace.result.win || free) return
+    if (traveling) markAdventure(slot, voyageTitle, voyage, chapter + 1)
+    if (guardian) {
+      customize({ guardians: p.crew.guardians | (1 << wi) })
+      say('thanks')
+    }
     const count = assisted ? 1 : size(code) <= level.target ? 3 : 2
-    if (challenge) {
+    if (warmup) say('thanks')
+    if (scored) {
       earn(count)
       stat(0, 0, count)
     }
@@ -373,7 +390,9 @@ export function App() {
     setHint(n)
   }
   function next() {
-    if (moreChapters) return sail(voyage, chapter + 1)
+    if (moreChapters) return sail(voyage, chapter + 1, voyageTitle)
+    if (guardian) return board('atlas', (world % 10) + 1)
+    if (warmup) return loadGame('story')
     if (main) {
       if (p.current === 149) open('map')
       else {
@@ -395,11 +414,21 @@ export function App() {
     )
   }
   const title = traveling
-    ? t('adventure') + ' · ' + (chapter + 1) + '/' + voyage.length
-    : main
-      ? t('goal') + ' ' + index
-      : t(game)
-  const rules = challenge && (
+    ? (voyageTitle
+        ? voyageTitle.length > 14
+          ? Array.from(voyageTitle).slice(0, 12).join('') + '…'
+          : voyageTitle
+        : t('adventure')) +
+      ' · ' +
+      (chapter + 1) +
+      '/' +
+      voyage.length
+    : guardian
+      ? t('guardian') + ' · ' + guardians[wi].name[lang]
+      : main
+        ? t('goal') + ' ' + index
+        : t(game)
+  const rules = scored && (
     <div className="rules">
       {[t('finish'), t('solo'), level.target + ' ' + t('blocks')].map((r, i) => (
         <div key={i}>
@@ -563,6 +592,8 @@ export function App() {
               mood={mood}
               paint={p.paint}
               hat={p.hat}
+              buddy={p.crew.buddy}
+              pet={p.crew.pet}
               focus={hint ? coaching.focus : advice?.focus}
               walking={running && active?.op === 'move'}
               description={stateText}
@@ -572,6 +603,38 @@ export function App() {
             </span>
           </div>
           <div className="below">
+            {warmup && !advice && button('map', () => loadGame('story'), 'resumeStory', 'chip', true)}
+            {guardian && !advice && (
+              <>
+                {button(
+                  'cup',
+                  () => board('atlas'),
+                  'atlas',
+                  'chip guardianLink',
+                  !level.collectAll && !level.activateAll,
+                )}
+                {(['C', 'S', 'D'] as const).map((tile, i) => {
+                  const count = (grid: string[]) => grid.join('').split(tile).length - 1
+                  const total = count(level.grid)
+                  if (!total) return null
+                  const left = count(s.grid)
+                  const title = (
+                    lang === 'ru' ? ['Кристаллы', 'Кнопки', 'Двери'] : ['Crystals', 'Switches', 'Doors']
+                  )[i]
+                  return (
+                    <span
+                      className={'status guardianCount' + (left ? '' : ' finishedGoal')}
+                      title={title}
+                      key={tile}
+                    >
+                      <span className="sr">{title}</span>
+                      <Icon name={['crystal', 'hand', 'lock'][i]} size={18} />
+                      {total - left}/{total}
+                    </span>
+                  )
+                })}
+              </>
+            )}
             {advice && (
               <button className="status pipLink" onClick={() => board('teach')}>
                 <Icon name="book" size={18} />
@@ -630,6 +693,7 @@ export function App() {
                     {hint === 4 && (
                       <button
                         className="action"
+                        disabled={editing}
                         onClick={() => {
                           change(coaching.partial)
                           markAssistance(true)
@@ -640,6 +704,7 @@ export function App() {
                     )}
                     <button
                       className="action primary"
+                      disabled={editing && hint === 4}
                       onClick={() => (hint === 4 ? showDemo('demo') : help(hint + 1))}
                     >
                       {t(hint === 4 ? 'demo' : 'nextHint')}
@@ -664,6 +729,14 @@ export function App() {
                       {companion && p.crew.practice[topic(code)] >= 2 && (
                         <button className="action" onClick={() => board('teach')}>
                           {t('teach')}
+                        </button>
+                      )}
+                      {main && !editing && p.records[id]?.attempts >= 2 && (
+                        <button
+                          className="action primary"
+                          onClick={() => loadGame('warmup', pickWarmup(level, error, coaching.next?.op))}
+                        >
+                          {t('warmup')}
                         </button>
                       )}
                     </div>
@@ -694,7 +767,7 @@ export function App() {
                     </span>
                   ))}
                 </div>
-                {finished && <p>{lesson(level, p.mode).prompt[lang]}</p>}
+                {finished && <p>{scored ? lesson(level, p.mode).prompt[lang] : objective}</p>}
               </div>
             ) : (
               <Editor
@@ -748,13 +821,17 @@ export function App() {
           customHead={panel === 'spaceship'}
           lang={lang}
           title={
-            panel === 'win' && traveling && !moreChapters
-              ? t('finishAdventure')
-              : panel === 'win' && final
-                ? t('end')
-                : panel === 'tip'
-                  ? level.title[lang]
-                  : t(panel)
+            panel === 'win' && warmup
+              ? t('trained')
+              : panel === 'win' && guardian
+                ? t('badge')
+                : panel === 'win' && traveling && !moreChapters
+                  ? t('finishAdventure')
+                  : panel === 'win' && final
+                    ? t('end')
+                    : panel === 'tip'
+                      ? level.title[lang]
+                      : t(panel)
           }
           close={() => (panel === 'spaceship' ? leaveShip() : open(undefined))}
         >
@@ -762,6 +839,8 @@ export function App() {
             <Spaceship
               p={p}
               start={shipPage}
+              atlasWorld={atlasWorld}
+              playGuardian={(w) => loadGame('guardian', w)}
               lang={lang}
               crew={p.crew}
               companion={companion}
@@ -798,6 +877,7 @@ export function App() {
                   <button
                     className={'action ' + (mode === p.mode ? 'primary' : '')}
                     key={mode}
+                    disabled={warmup && mode !== p.mode}
                     onClick={() => {
                       if (mode === p.mode) return
                       const player = { ...p, mode }
@@ -863,16 +943,13 @@ export function App() {
               {button('cup', () => loadGame('optimize'), 'optimize', 'action', true)}
               {button('book', () => open('tip'), 'tip', 'action', true)}
               {button('bolt', () => board(), 'spaceship', 'action', true)}
+              {button('cup', () => board('atlas'), 'atlas', 'action', true)}
+              {button('free', () => board('team'), 'team', 'action', true)}
               {companion && button('book', () => board('teach'), 'teach', 'action', true)}
             </div>
           )}
           {panel === 'build' && (
-            <Builder
-              profile={slot}
-              lang={lang}
-              onPlay={(b) => loadGame('custom', 0, b)}
-              onAdventure={(route) => sail(route)}
-            />
+            <Builder profile={slot} lang={lang} onPlay={(b) => loadGame('custom', 0, b)} onAdventure={sail} />
           )}
           {panel === 'report' && (
             <Report
@@ -913,6 +990,7 @@ export function App() {
               p={p}
               level={level}
               practice={panel === 'practice'}
+              guardian={(w) => board('atlas', w)}
               choose={(i) => loadGame(panel === 'map' ? 'story' : 'practice', i)}
             />
           )}
@@ -931,8 +1009,9 @@ export function App() {
                 </>
               )}
               <h3>{objective}</h3>
+              {guardian && <p>{guardians[wi].story[lang]}</p>}
               {extras && <p>{extras}</p>}
-              {challenge && (
+              {scored && (
                 <>
                   <h3>
                     {lesson(level, p.mode).label[lang]} · {level.concept[lang]}
@@ -941,13 +1020,14 @@ export function App() {
                   <p>{lesson(level, p.mode).prompt[lang]}</p>
                 </>
               )}
+              {(warmup || guardian) && <p>{level.hints[1][lang]}</p>}
               {companion && <p>{t('askTip')}</p>}
-              <p>{world <= 2 ? t('how') : t('tool')}</p>
+              {!warmup && !guardian && <p>{world <= 2 ? t('how') : t('tool')}</p>}
               <div className="row">
                 {button('play', () => open(undefined), 'start', 'action primary', true)}
-                {challenge && button('step', () => showDemo('watch'), 'watch', 'action', true)}
+                {challenge && !editing && button('step', () => showDemo('watch'), 'watch', 'action', true)}
               </div>
-              {challenge && (
+              {rules && (
                 <>
                   <h3>{t('rules')}</h3>
                   {rules}
@@ -957,7 +1037,9 @@ export function App() {
           )}
           {panel === 'win' && (
             <div className="winner">
-              {final ? (
+              {guardian ? (
+                <GuardianWin world={world} crew={p.crew} lang={lang} change={customize} />
+              ) : final ? (
                 <StoryArt world={world} fly />
               ) : (
                 <div className="pipParty">
@@ -965,7 +1047,14 @@ export function App() {
                   {companion && <Pip color={p.crew.color} crest={p.crew.crest} face="cheer" look={-1} />}
                 </div>
               )}
-              {challenge && (
+              {warmup && (
+                <p>
+                  {lang === 'ru'
+                    ? 'Твоя программа ждёт в сюжетном задании.'
+                    : 'Your story program is right where you left it.'}
+                </p>
+              )}
+              {scored && (
                 <>
                   <Stars n={earned} large />
                   {main && index === 15 && !final && (
@@ -974,6 +1063,9 @@ export function App() {
                       <h3>{worlds[world][lang]}</h3>
                       <p>{stories[world][lang]}</p>
                     </>
+                  )}
+                  {main && index === 15 && (
+                    <GuardianGate world={world} crew={p.crew} lang={lang} play={(w) => board('atlas', w)} />
                   )}
                   {main && index === 15 && (
                     <Visitor
@@ -1000,33 +1092,29 @@ export function App() {
                 </>
               )}
               <div className="row">
-                {button(
-                  'reset',
-                  () => {
-                    reset()
-                    markAssistance(false)
-                  },
-                  'retry',
-                  'action',
-                  true,
-                )}
+                {button('reset', reset, 'retry', 'action', true)}
                 {button(
                   'next',
                   next,
-                  moreChapters
-                    ? 'next'
-                    : custom
-                      ? 'build'
-                      : main
-                        ? final
-                          ? 'map'
-                          : 'next'
-                        : game === 'daily'
-                          ? 'resumeStory'
-                          : 'new',
+                  warmup
+                    ? 'resumeStory'
+                    : guardian
+                      ? 'atlas'
+                      : moreChapters
+                        ? 'next'
+                        : custom
+                          ? 'build'
+                          : main
+                            ? final
+                              ? 'map'
+                              : 'next'
+                            : game === 'daily'
+                              ? 'resumeStory'
+                              : 'new',
                   'action primary',
                   true,
                 )}
+                {guardian && button('map', () => loadGame('story'), 'resumeStory', 'action', true)}
               </div>
             </div>
           )}

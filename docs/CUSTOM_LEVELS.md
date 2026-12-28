@@ -12,7 +12,11 @@ Each pilot has a separate draft and library in browser storage. Export important
 
 Save at least one board and expand **My adventure** below the library. Tap boards in the order you want to play them. Tap an entry in the second row to remove it. You can use a board more than once and include up to ten stages.
 
-Choose **Start adventure** and pass the device between players. After each victory, **Next mission** takes you to the following board. At the end, return to the editor. The order lasts for this play session. Your saved boards remain in the library. These adventures do not award story parts.
+Give your route a title and choose **Save adventure** to keep it on this device. Each pilot can save up to 24 adventures. The numbered thumbnails let you reorder, remove or edit stages. Saving a changed route restarts that adventure’s progress after confirmation.
+
+Choose **Start adventure** and pass the device between players. After each victory, **Next mission** takes you to the following board. To return later, select a saved title and choose **Resume adventure**. Progress records completed stages. An unsaved route lasts for this play session. Adventures do not award story parts.
+
+Use **Export adventure** to share a file with the title and ordered boards. Programs, answers, checkpoints and pilot details stay on your device. On another device, choose **Import adventure**, inspect the title and stage count and choose **Use adventure**. Save under a new title to keep it. The game accepts version 1 JSON files up to 16 KiB, with a title of up to 48 characters and one to ten valid boards. Test every stage before sharing.
 
 ## Example puzzle
 
