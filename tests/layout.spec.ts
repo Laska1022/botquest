@@ -31,6 +31,7 @@ test('both languages fit phone, tablet and desktop viewports', async ({ page }) 
           '.brand',
           '.map',
           '.games',
+          '.shipEntry',
           '.coin',
           '.missionText',
           '.hintBtn',

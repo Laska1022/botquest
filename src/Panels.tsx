@@ -7,17 +7,20 @@ import type { Lang, Level } from './types'
 import { translate, type Key, stories } from './strings'
 import { type Profile, total, readProfile, file } from './progress'
 import { Ship, themes, tones } from './Scene'
+import { asset } from './asset'
 
 export function Modal({
   title,
   lang,
   close,
   children,
+  customHead = false,
 }: {
   title: string
   lang: Lang
   close: () => void
   children: ReactNode
+  customHead?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -27,6 +30,7 @@ export function Modal({
   }, [])
   return (
     <dialog
+      className={customHead ? 'shipModal' : undefined}
       ref={ref}
       aria-label={title}
       onCancel={(e) => {
@@ -38,12 +42,14 @@ export function Modal({
       }}
     >
       <div className="paper">
-        <div className="dialogHead">
-          <h2>{title}</h2>
-          <button aria-label={translate(lang)('close')} className="closeBtn" onClick={close}>
-            <Icon name="close" />
-          </button>
-        </div>
+        {!customHead && (
+          <div className="dialogHead">
+            <h2>{title}</h2>
+            <button aria-label={translate(lang)('close')} className="closeBtn" onClick={close}>
+              <Icon name="close" />
+            </button>
+          </div>
+        )}
         {children}
       </div>
     </dialog>
@@ -82,7 +88,7 @@ export function WorldMap({
             <span
               className="worldPic"
               style={{
-                backgroundImage: 'url(./' + themes[i] + '.webp)',
+                backgroundImage: 'url(' + asset(themes[i] + '.webp') + ')',
                 filter: 'hue-rotate(' + tones[i] + 'deg)',
               }}
             />
@@ -325,7 +331,7 @@ export function Report({
 }
 export function StoryArt({ world, fly = false }: { world: number; fly?: boolean }) {
   return (
-    <div className="storyArt" style={{ backgroundImage: 'url(./' + themes[world - 1] + '.webp)' }}>
+    <div className="storyArt" style={{ backgroundImage: 'url(' + asset(themes[world - 1] + '.webp') + ')' }}>
       <Ship flying={fly} />
       {!fly && <Biko dir={1} mood="surprise" />}
     </div>

@@ -1,6 +1,8 @@
 import { useId } from 'react'
 import { Biko, type Mood } from './Biko'
 import { Icon } from './Icon'
+import { WorldLife } from './WorldLife'
+import { asset } from './asset'
 import type { Level, State, Pos } from './types'
 export const themes = [
   'sea',
@@ -36,7 +38,7 @@ function Item({ tile, variant }: { tile: string; variant: number }) {
       return (
         <g>
           <ellipse cy="22" rx="47" ry="16" fill="#71492466" />
-          <image x="-57" y="-69" width="114" height="114" href={'./rock' + variant + '.webp'} />
+          <image x="-57" y="-69" width="114" height="114" href={asset('rock' + variant + '.webp')} />
         </g>
       )
     case 'C':
@@ -145,7 +147,7 @@ export function Scene({
       </defs>
       <ellipse cx="500" cy="670" rx="466" ry="78" fill="#01476e55" />
       <image
-        href="./island.webp"
+        href={asset('island.webp')}
         x="0"
         y="0"
         width="1000"
@@ -158,6 +160,7 @@ export function Scene({
               : 'hue-rotate(' + [0, 185, 26, -12, 100, 218, 145, 278, 52, 180][level.world - 1] + 'deg)',
         }}
       />
+      <WorldLife world={level.world} />
       {cells.map(({ x, y }) => {
         const [a, b] = xy({ x, y }),
           goal = x === level.goal.x && y === level.goal.y,

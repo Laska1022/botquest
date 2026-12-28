@@ -2,6 +2,13 @@ import { useId } from 'react'
 import './pip.css'
 
 export type Expression = 'hello' | 'cheer' | 'scan' | 'think' | 'watch' | 'encourage' | 'spark' | 'charge'
+export const shells = [
+  ['#fffed6', '#ffed6e', '#ffbd0a', '#f07115', '#b63b22'],
+  ['#e4ffff', '#83ffe9', '#17d8c3', '#0089b5', '#22478a'],
+  ['#fff4ff', '#e5cbff', '#b68aff', '#7952ed', '#442887'],
+  ['#fffcec', '#ffbdc5', '#ff7994', '#ef386d', '#90235a'],
+  ['#efffff', '#bbecff', '#57baff', '#2874eb', '#154488'],
+]
 
 // Pip floats independently of the grid. Nested pivots let the wings, arms,
 // screen and antenna react without disturbing the stable touch target.
@@ -9,10 +16,14 @@ export function Pip({
   face = 'hello',
   look = 0,
   beat = 0,
+  color = 0,
+  crest = 0,
 }: {
   face?: Expression
   look?: number
   beat?: number
+  color?: number
+  crest?: number
 }) {
   const id = 'pip' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const fill = (name: string) => 'url(#' + id + name + ')'
@@ -22,7 +33,7 @@ export function Pip({
     <svg viewBox="0 0 160 152" aria-hidden="true" className={'pip pip-' + face} overflow="visible">
       <defs>
         {Object.entries({
-          shell: ['#fffed6', '#ffed6e', '#ffbd0a', '#f07115', '#b63b22'],
+          shell: shells[color],
           white: ['#fff', '#fff', '#f4fdff', '#9ccee5', '#466aa5'],
           visor: ['#384981', '#243458', '#101e41', '#14234e', '#134075'],
           glass: ['#fff', '#adfffb', '#58ffff', '#0ad0f2', '#087799'],
@@ -66,8 +77,18 @@ export function Pip({
             <g className="pipHead">
               <g className="pipSpring">
                 <path d="M79 30Q75 13 93 9" fill="none" strokeWidth="5" />
-                <circle cx="95" cy="9" r="9" fill={fill('coral')} />
-                <circle cx="93" cy="6" r="3" fill="white" stroke="none" />
+                {crest === 1 ? (
+                  <path
+                    fill={fill('shell')}
+                    strokeLinejoin="round"
+                    d="M95 -5 99 4 109 5 102 12 104 22 95 17 86 22 88 12 81 5 91 4Z"
+                  />
+                ) : crest === 2 ? (
+                  <path fill={fill('coral')} d="M95 22Q74 9 84 0Q90 -5 95 3Q101 -5 107 1Q115 10 95 22Z" />
+                ) : (
+                  <circle cx="95" cy="9" r="9" fill={fill('coral')} />
+                )}
+                <circle cx="91" cy="6" r="2.5" fill="white" stroke="none" />
               </g>
               <rect x="21" y="25" width="118" height="85" rx="42" fill={fill('shell')} />
               <path
@@ -84,7 +105,7 @@ export function Pip({
                 height="62"
                 rx="30"
                 fill={fill('visor')}
-                stroke="#c9671b"
+                stroke={shells[color][4]}
                 strokeWidth="4"
               />
               <path d="M44 63Q49 43 77 45" fill="none" stroke="#7489b5" strokeLinecap="round" />

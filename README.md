@@ -4,7 +4,7 @@ BIKO has crash-landed on a strange planet. Program the robot, find the ship part
 
 [Play BotQuest on GitHub Pages](https://laska1022.github.io/botquest/)
 
-![First Steps on a desktop](docs/screenshots/desktop.png)
+![First Steps on a desktop](docs/screenshots/first-steps.png)
 
 [Watch Pip help BIKO](docs/screenshots/pip.mp4) · [Phone controls](docs/screenshots/phone.png) · [Crystal Valley in Russian](docs/screenshots/valley.png) · [Running a loop](docs/screenshots/loops.png)
 
@@ -21,6 +21,22 @@ Start with three **Forward** blocks, then tap **Run**. The orange arrow points w
 - **Settings** includes language, sound effects, reduced motion, players and the printable parent and teacher report. Explorer (6–7) uses small concrete puzzles, Adventurer (8–9, default) introduces decisions and loops, and Engineer (10–11) adds advanced requirements. You can change tracks freely.
 - **Python** shows a translation of the blocks. Its editor supports a bounded educational subset. The game interpreter executes the resulting commands. See the [language and robot API](docs/PYTHON.md).
 
+## Meet Pip on the ship
+
+Open the gold rocket in the top bar or choose **Play modes → My spaceship**. Pick a room on the ship or use the three buttons below it. Try the engines, water the sprout in the star garden and visit the bridge to choose a world. Find all three gold stars in the sky to meet Berry and discover another puzzle.
+
+![BIKO and Pip on the ship](docs/screenshots/spaceship.png)
+
+Each story mission contributes one part, even if you replay it on another track or improve your score. Each world supplies five parts per room. The ship reads these from your existing victories. Collect all 150 to unlock **Fly home!** on the deck.
+
+- In [Teach Pip](docs/screenshots/teach-pip.png), replace one block and see where the robot lands. Six puzzles cover steps, turns and loops. After repeated trouble with a topic, Pip suggests practice. **Workshop** lets you clear this memory, change Pip’s color and antenna, repaint the hull or choose a pet.
+- Add commands in a mission, then choose **Predict the stop** aboard the ship. Tap the tile you expect BIKO to reach. After an unsuccessful mission, use **Review my run** to step backward, scrub through the program or watch a slow replay. Reduced motion keeps manual stepping available.
+- **Star trials** offers a puzzle for each world. Try conveyors, portals, a moving ferry, patrols, batteries, weather and a programmable drone. In the two-robot puzzles, two players can take turns programming BIKO and Nova on one device before running their plans together.
+- **Python lab** starts with a single command and builds to a crystal scanner. Solve all six lessons to print a certificate. It uses the same limited robot language as the editor.
+- Progress on board belongs to the current pilot. These activities leave story awards and attempts unchanged. Unfinished trial and lab programs last until you leave that activity.
+
+Pip has 16 spoken English cues and 14 Russian ones, recorded for the game using a custom Sound voice. The general review cue and loop reminder use text in Russian. To keep the visual clues and turn speech off, clear **Settings → Pip’s voice**. All recordings are local.
+
 ## Local data
 
 Four anonymous pilots share a device. Progress, awards, settings, story programs and level libraries use local storage. Story drafts are separate for each track. Completion carries across tracks. The report counts attempts and hint requests. Active time estimates seconds in a visible tab within 30 seconds of a key or pointer press. Recommendations use repeated attempts and hint usage.
@@ -35,6 +51,8 @@ Use Node.js 24 and npm. Install dependencies with the committed lockfile.
 npm ci
 npm run dev
 ```
+
+Run `npm run portable` to also create **BotQuest.html** beside this README. Open it directly in a browser to play without a server or internet connection. It includes the game, voices, artwork, fonts and license notices. The web build still goes to `dist`. Browser storage for a local file can vary by browser and file location. Export your pilot before moving it.
 
 Use the local address Vite prints. For the production bundle and offline support, run `npm run build` followed by `npm run preview`. The service worker installs on HTTPS or localhost after the first successful production load. Allow all assets to download before going offline. Close older game tabs to activate an updated version.
 

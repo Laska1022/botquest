@@ -4,7 +4,8 @@ import { Biko, type Mood } from './Biko'
 import { Pip, type Expression } from './Pip'
 import { advise } from './companionAdvice'
 import { Icon } from './Icon'
-import { Scene, themes, tones } from './Scene'
+import { Scene, Ship, themes, tones } from './Scene'
+import { Visitor } from './WorldLife'
 import { Builder } from './Builder'
 import { Editor, label, CommandIcon } from './Editor'
 import { tips } from './editorStrings'
@@ -17,9 +18,31 @@ import { get, save, locale, load, total, modes, type Profile } from './progress'
 import { puzzle, coach, type Game } from './play'
 import type { Board, Lang, Level, Program, Result } from './types'
 import { play, unlockAudio } from './audio'
+import { Spaceship, roomNames, type Destination } from './Spaceship'
+import { remember, topic, type Crew } from './crew'
+import { hush, usePipVoice } from './pipVoice'
+import { companionMessages } from './companionMessages'
+import { asset } from './asset'
 type Panel =
-  'settings' | 'menu' | 'map' | 'practice' | 'build' | 'report' | 'profiles' | 'wardrobe' | 'tip' | 'win'
-type Playback = { result: Result; index: number; running: boolean; demo?: 'watch' | 'demo'; done?: boolean }
+  | 'settings'
+  | 'menu'
+  | 'map'
+  | 'practice'
+  | 'build'
+  | 'report'
+  | 'profiles'
+  | 'wardrobe'
+  | 'tip'
+  | 'win'
+  | 'spaceship'
+type Playback = {
+  result: Result
+  index: number
+  running: boolean
+  paused?: boolean
+  demo?: 'watch' | 'demo'
+  done?: boolean
+}
 const key = (p: Profile, l: Level) => p.mode + '-' + l.id
 const getCode = (p: Profile, l: Level) => p.programs[key(p, l)] ?? l.starter ?? []
 function slotId() {
@@ -43,7 +66,7 @@ export function App() {
   const [pb, setPb] = useState<Playback>()
   const [panel, open] = useState<Panel>(),
     [hint, setHint] = useState(0),
-    [assisted, assist] = useState(false)
+    [assisted, assist] = useState(!!start.player.assisted[key(start.player, start.level)])
   const [icons, setIcons] = useState(get('icons') === '1'),
     [speed, setSpeed] = useState(1),
     [editing, setEditing] = useState(false)
@@ -53,6 +76,13 @@ export function App() {
     get('reduce') === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : get('reduce') === '1',
   )
   const [companion, setCompanion] = useState(get('companion') !== '0')
+  const [speech, setSpeech] = useState(get('speech') !== '0')
+  const say = usePipVoice(lang, companion && speech && sound)
+  const [shipPage, setShipPage] = useState<Destination>('deck')
+  const [voyage, setVoyage] = useState<Board[]>([])
+  const [chapter, setChapter] = useState(0)
+  const [fromWin, returnToWin] = useState(false)
+  const [newPart, foundPart] = useState(false)
   const [checking, setChecking] = useState(false)
   const [storage, setStorage] = useState(true),
     [earned, earn] = useState(0)
@@ -63,6 +93,8 @@ export function App() {
     custom = game === 'custom',
     free = game === 'free',
     challenge = !custom && !free
+  const traveling = custom && voyage.length > 0
+  const moreChapters = traveling && chapter + 1 < voyage.length
   const final = main && id === '10-15',
     demo = pb?.demo
   const frame = pb?.result.frames[pb.index],
@@ -144,8 +176,9 @@ export function App() {
     setStorage(save('save' + slot, JSON.stringify(p)))
   }, [p, slot])
   useEffect(() => {
-    for (const [k, v] of Object.entries({ sound, clicks, reduce, icons, companion })) save(k, v ? '1' : '0')
-  }, [sound, clicks, reduce, icons, companion])
+    for (const [k, v] of Object.entries({ sound, clicks, reduce, icons, companion, speech }))
+      save(k, v ? '1' : '0')
+  }, [sound, clicks, reduce, icons, companion, speech])
   useEffect(() => {
     const use = () => {
       lastActive.current = Date.now()
@@ -171,25 +204,57 @@ export function App() {
   function patch(changes: Partial<Profile>) {
     setP((p) => ({ ...p, ...changes }))
   }
+  function customize(changes: Partial<Crew>) {
+    setP((current) => ({ ...current, crew: { ...current.crew, ...changes } }))
+  }
+  function board(page: Destination = 'deck') {
+    returnToWin(panel === 'win')
+    setShipPage(page)
+    open('spaceship')
+    if (page === 'deck') say('hello')
+    if (page === 'teach') say('teach')
+    if (page === 'predict') say('predict')
+    if (page === 'review') say('look')
+  }
+  function leaveShip() {
+    hush()
+    open(fromWin ? 'win' : undefined)
+  }
   function reset() {
+    hush()
     setChecking(false)
     setPb(undefined)
     setHint(0)
     open(undefined)
   }
   function loadGame(g: Game, i = p.current, b?: Board, player = p, seed?: number) {
+    setVoyage([])
     const l = puzzle(g, player.mode, i, b, seed)
     setP({ ...player, current: g === 'story' ? i : player.current })
     setGame(g)
     setLevel(l)
     setCode(getCode(player, l))
     reset()
-    assist(false)
+    assist(g === 'story' && !!player.assisted[key(player, l)])
     setSession((n) => n + 1)
+  }
+  function sail(route: Board[], i = 0) {
+    loadGame('custom', 0, route[i])
+    setVoyage(route)
+    setChapter(i)
+  }
+  function markAssistance(value: boolean) {
+    assist(value)
+    if (!main) return
+    const flags = { ...p.assisted }
+    if (value) flags[key(p, level)] = true
+    else delete flags[key(p, level)]
+    patch({ assisted: flags })
   }
   function change(program: Program) {
     setCode(program)
     reset()
+    if (!program.length && assisted) markAssistance(false)
     if (main) patch({ programs: { ...p.programs, [key(p, level)]: program } })
   }
   function stat(attempts: number, hints: number, value = 0) {
@@ -214,6 +279,13 @@ export function App() {
   }
   function complete(trace: Playback) {
     setPb({ ...trace, running: false, done: true })
+    if (!trace.demo && main) {
+      const solved = trace.result.win
+      const first = solved && !p.records[id]?.stars
+      foundPart(first)
+      setP((current) => ({ ...current, crew: remember(current.crew, topic(code), solved) }))
+      if (first) say(final ? 'home' : 'win')
+    }
     if (trace.demo || !trace.result.win || free) return
     const count = assisted ? 1 : size(code) <= level.target ? 3 : 2
     if (challenge) {
@@ -229,18 +301,19 @@ export function App() {
       complete(trace)
       return
     }
-    setPb({ ...trace, index: i, running: auto })
+    setPb({ ...trace, index: i, running: auto, paused: false })
     const f = trace.result.frames[i]
     if (sound && !f.error) play(f.block.op)
   }
   function execute(auto: boolean) {
+    hush()
     setChecking(false)
     if (running && auto) {
-      setPb({ ...pb!, running: false })
+      setPb({ ...pb!, running: false, paused: true })
       return
     }
     if (pb && !finished) {
-      if (auto) setPb({ ...pb, running: true })
+      if (auto) setPb({ ...pb, running: true, paused: false })
       else advance(pb, false)
       return
     }
@@ -251,7 +324,7 @@ export function App() {
     else advance(trace, auto)
   }
   useEffect(() => {
-    if (!pb || panel || finished) return
+    if (!pb || panel || finished || pb.paused) return
     const last = pb.index >= pb.result.frames.length - 1
     if (!running && !last) return
     const timer = setTimeout(
@@ -276,11 +349,22 @@ export function App() {
       setHint(0)
       if (finished) setPb(undefined)
       if (sound) play('pip')
+      const next = advise(level, code, lang).text
+      say(
+        next === companionMessages.ready[lang]
+          ? 'ready'
+          : next === companionMessages.first[lang]
+            ? 'first'
+            : next === companionMessages.side[lang]
+              ? 'turn'
+              : 'look',
+      )
       stat(0, 1)
-    }
+    } else hush()
     setChecking(!checking)
   }
   function help(n: number) {
+    hush()
     setChecking(false)
     if (n > 0) {
       setPb(undefined)
@@ -289,6 +373,7 @@ export function App() {
     setHint(n)
   }
   function next() {
+    if (moreChapters) return sail(voyage, chapter + 1)
     if (main) {
       if (p.current === 149) open('map')
       else {
@@ -309,7 +394,11 @@ export function App() {
       </button>
     )
   }
-  const title = main ? t('goal') + ' ' + index : t(game)
+  const title = traveling
+    ? t('adventure') + ' · ' + (chapter + 1) + '/' + voyage.length
+    : main
+      ? t('goal') + ' ' + index
+      : t(game)
   const rules = challenge && (
     <div className="rules">
       {[t('finish'), t('solo'), level.target + ' ' + t('blocks')].map((r, i) => (
@@ -339,10 +428,17 @@ export function App() {
       <div
         className="backdrop"
         style={{
-          backgroundImage: 'url(./' + themes[wi] + '.webp)',
+          backgroundImage: 'url(' + asset(themes[wi] + '.webp') + ')',
           filter: 'hue-rotate(' + tones[wi] + 'deg)',
         }}
       />
+      {main && (world === 4 || world === 7) && (
+        <div className="showers" aria-hidden>
+          {Array.from({ length: 28 }, (_, i) => (
+            <i key={i} style={{ left: ((i * 31) % 100) + '%', animationDelay: -(i * 0.14) + 's' }} />
+          ))}
+        </div>
+      )}
       <div
         className={'sparkles ' + (['valley', 'sea', 'caves'].includes(themes[wi]) ? 'water' : '')}
         aria-hidden
@@ -367,6 +463,15 @@ export function App() {
         </button>
         {button('map', () => open('map'), 'map', 'chip map', true)}
         {button('free', () => open('menu'), 'menu', 'chip games', true)}
+        <button
+          className="chip shipEntry"
+          aria-label={t('spaceship')}
+          title={t('spaceship') + ' · ' + done + '/150'}
+          onClick={() => board()}
+        >
+          <Ship />
+          <span>{t('spaceship')}</span>
+        </button>
         <div className="flex" />
         <button aria-label={t('stars') + ' ' + stars} className="coin" onClick={() => open('wardrobe')}>
           <Icon name="star" size={34} />
@@ -402,6 +507,8 @@ export function App() {
                 onClick={askPip}
               >
                 <Pip
+                  color={p.crew.color}
+                  crest={p.crew.crest}
                   face={expression}
                   look={running ? (s.x / (level.grid[0].length - 1 || 1)) * 2 - 1 : 1}
                   beat={code.length}
@@ -415,7 +522,14 @@ export function App() {
                 <span className="pipAdvice">
                   {advice.op && <CommandIcon op={advice.op} />}
                   {advice.text}
-                  <button className="closeBtn" aria-label={t('close')} onClick={() => setChecking(false)}>
+                  <button
+                    className="closeBtn"
+                    aria-label={t('close')}
+                    onClick={() => {
+                      hush()
+                      setChecking(false)
+                    }}
+                  >
                     <Icon name="close" size={20} />
                   </button>
                 </span>
@@ -458,6 +572,18 @@ export function App() {
             </span>
           </div>
           <div className="below">
+            {advice && (
+              <button className="status pipLink" onClick={() => board('teach')}>
+                <Icon name="book" size={18} />
+                {t('teach')}
+              </button>
+            )}
+            {advice && !editing && !demo && code.length > 0 && (
+              <button className="status pipLink" onClick={() => board('predict')}>
+                <Icon name="practice" size={18} />
+                {t('predictStop')}
+              </button>
+            )}
             {level.allowed.includes('charge') || level.energy < 15 ? (
               <span className="status">
                 <Icon name="bolt" />
@@ -506,7 +632,7 @@ export function App() {
                         className="action"
                         onClick={() => {
                           change(coaching.partial)
-                          assist(true)
+                          markAssistance(true)
                         }}
                       >
                         {t('part')}
@@ -525,10 +651,22 @@ export function App() {
                 <>
                   {companion && error && <span className="pipVoice">{t('pip')}</span>}
                   {feedback}
-                  {companion && error && (
-                    <button className="action" onClick={askPip}>
-                      {t('askAgain')}
-                    </button>
+                  {error && (
+                    <div className="row">
+                      {companion && (
+                        <button className="action" onClick={askPip}>
+                          {t('askAgain')}
+                        </button>
+                      )}
+                      <button className="action" disabled={editing} onClick={() => board('review')}>
+                        {t('reviewRun')}
+                      </button>
+                      {companion && p.crew.practice[topic(code)] >= 2 && (
+                        <button className="action" onClick={() => board('teach')}>
+                          {t('teach')}
+                        </button>
+                      )}
+                    </div>
                   )}
                 </>
               )}
@@ -607,10 +745,38 @@ export function App() {
       {panel && (
         <Modal
           key={panel}
+          customHead={panel === 'spaceship'}
           lang={lang}
-          title={panel === 'win' && final ? t('end') : panel === 'tip' ? level.title[lang] : t(panel)}
-          close={() => open(undefined)}
+          title={
+            panel === 'win' && traveling && !moreChapters
+              ? t('finishAdventure')
+              : panel === 'win' && final
+                ? t('end')
+                : panel === 'tip'
+                  ? level.title[lang]
+                  : t(panel)
+          }
+          close={() => (panel === 'spaceship' ? leaveShip() : open(undefined))}
         >
+          {panel === 'spaceship' && (
+            <Spaceship
+              p={p}
+              start={shipPage}
+              lang={lang}
+              crew={p.crew}
+              companion={companion}
+              say={say}
+              level={level}
+              code={editing || demo ? [] : code}
+              change={customize}
+              reduce={reduce}
+              close={leaveShip}
+              go={(where) => {
+                hush()
+                open(where)
+              }}
+            />
+          )}
           {panel === 'settings' && (
             <>
               <div className="row">
@@ -656,6 +822,7 @@ export function App() {
                     ['music', sound, setSound],
                     ['ui', clicks, setClicks],
                     ['motion', reduce, setReduce],
+                    ['pipSpeech', speech, setSpeech],
                     [
                       'companion',
                       companion,
@@ -695,10 +862,17 @@ export function App() {
               {button('bug', () => loadGame('debug'), 'debug', 'action', true)}
               {button('cup', () => loadGame('optimize'), 'optimize', 'action', true)}
               {button('book', () => open('tip'), 'tip', 'action', true)}
+              {button('bolt', () => board(), 'spaceship', 'action', true)}
+              {companion && button('book', () => board('teach'), 'teach', 'action', true)}
             </div>
           )}
           {panel === 'build' && (
-            <Builder profile={slot} lang={lang} onPlay={(b) => loadGame('custom', 0, b)} />
+            <Builder
+              profile={slot}
+              lang={lang}
+              onPlay={(b) => loadGame('custom', 0, b)}
+              onAdventure={(route) => sail(route)}
+            />
           )}
           {panel === 'report' && (
             <Report
@@ -748,6 +922,12 @@ export function App() {
                 <>
                   <StoryArt world={world} />
                   <p>{id === '1-1' ? t('intro') : stories[wi][lang]}</p>
+                  <Visitor
+                    world={world}
+                    lang={lang}
+                    won={!!(p.crew.trials & (1 << wi))}
+                    play={() => board('trials')}
+                  />
                 </>
               )}
               <h3>{objective}</h3>
@@ -782,7 +962,7 @@ export function App() {
               ) : (
                 <div className="pipParty">
                   <Biko mood="celebrate" paint={p.paint} hat={p.hat} />
-                  {companion && <Pip face="cheer" look={-1} />}
+                  {companion && <Pip color={p.crew.color} crest={p.crew.crest} face="cheer" look={-1} />}
                 </div>
               )}
               {challenge && (
@@ -795,10 +975,25 @@ export function App() {
                       <p>{stories[world][lang]}</p>
                     </>
                   )}
+                  {main && index === 15 && (
+                    <Visitor
+                      world={world}
+                      lang={lang}
+                      won={!!(p.crew.trials & (1 << wi))}
+                      play={() => board('trials')}
+                    />
+                  )}
                   {main && (
-                    <p>
-                      {index === 15 && !final ? t('newArea') : t('added')} · {t('ship')} {done}/150
-                    </p>
+                    <button className="winningPart" onClick={() => board()}>
+                      <Ship />
+                      <span>
+                        {newPart ? t('added') : t('partOwned')} · {roomNames[(index - 1) % 3][lang]}
+                        <small>
+                          {t('spaceship')} · {done}/150
+                        </small>
+                      </span>
+                      <Icon name="next" />
+                    </button>
                   )}
                   {game === 'daily' && <p>{t('today')}</p>}
                   {rules}
@@ -809,7 +1004,7 @@ export function App() {
                   'reset',
                   () => {
                     reset()
-                    assist(false)
+                    markAssistance(false)
                   },
                   'retry',
                   'action',
@@ -818,15 +1013,17 @@ export function App() {
                 {button(
                   'next',
                   next,
-                  custom
-                    ? 'build'
-                    : main
-                      ? final
-                        ? 'map'
-                        : 'next'
-                      : game === 'daily'
-                        ? 'resumeStory'
-                        : 'new',
+                  moreChapters
+                    ? 'next'
+                    : custom
+                      ? 'build'
+                      : main
+                        ? final
+                          ? 'map'
+                          : 'next'
+                        : game === 'daily'
+                          ? 'resumeStory'
+                          : 'new',
                   'action primary',
                   true,
                 )}

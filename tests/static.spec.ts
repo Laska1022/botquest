@@ -60,8 +60,20 @@ test('production app under a nested path caches every game asset and plays offli
   await page.locator('.bqe-palette button[data-op=move]').click()
   await page.locator('.step').click()
   await expect(page.locator('.bqe-running')).toHaveCount(1)
+  await page.evaluate(() => localStorage.setItem('bq.speech', '0'))
   await page.reload()
   await expect(page.locator('.ribbon')).toContainText('Spaceport')
   await expect(page.locator('.bqe-row')).toHaveAttribute('data-op', 'move')
+  await page.locator('.shipEntry').click()
+  await expect(page.locator('.shipMeter')).toContainText('0/150')
+  const clips = await page.evaluate(async () =>
+    Promise.all(
+      ['en', 'ru'].map(async (lang) => {
+        const file = await fetch('./pip/' + lang + '-hello.wav')
+        return file.ok && (await file.blob()).size > 30000
+      }),
+    ),
+  )
+  expect(clips).toEqual([true, true])
   expect(failures).toEqual([])
 })

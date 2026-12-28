@@ -1,0 +1,1000 @@
+header .shipEntry {
+  background: linear-gradient(#fffbbc, #ffdb70);
+  border-color: #fffadc;
+  box-shadow:
+    0 4px #e89727,
+    0 7px 16px #37265744;
+  color: #603022;
+}
+.shipEntry .ship,
+.winningPart .ship {
+  width: 34px;
+  height: 40px;
+  transform: rotate(32deg);
+  filter: drop-shadow(0 2px 1px #48194330);
+}
+.shipEntry:hover .ship {
+  transform: translate(1px, -2px) rotate(30deg);
+}
+.winningPart {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  margin: 10px auto 14px;
+  padding: 10px 18px;
+  border: 2px solid #80deed;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #edfaff, #dbfbfb);
+  box-shadow: 0 3px #8bd6ed;
+}
+.winningPart small {
+  display: block;
+  color: #135983;
+}
+.pipLink {
+  background: #3f3998;
+  border: 2px solid #babaff;
+}
+.shipModal {
+  max-width: min(96vw, 960px);
+  max-height: 95dvh;
+  border: 3px solid white;
+  border-radius: 30px;
+  scrollbar-width: thin;
+  background: #f5fbff;
+}
+.shipModal .paper {
+  padding: 0;
+}
+.shipHead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #f5fbff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px;
+  border-bottom: 1px solid #d2e7f5;
+}
+.shipHeading {
+  font-size: clamp(21px, 2.35vw, 32px);
+  text-align: left;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  outline: none;
+  flex: 1;
+  margin: 0;
+}
+.shipMeter {
+  line-height: 1.2;
+  font-size: 16px;
+  color: #3a3086;
+  background: #eaeafb;
+  padding: 6px 16px 8px;
+  border-radius: 16px;
+}
+.shipMeter > div {
+  height: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #c2c5e6;
+  margin-top: 4px;
+  min-width: 96px;
+}
+.shipMeter i {
+  display: block;
+  height: 100%;
+  background: #09af9b;
+  border-radius: inherit;
+}
+.spaceBay {
+  background:
+    radial-gradient(ellipse at 30% 160%, #528aec 3%, transparent 60%),
+    radial-gradient(ellipse at 85% -40%, #9551db 4%, transparent 60%),
+    linear-gradient(160deg, #112056, #163a85);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 3px 0;
+}
+.spaceBay::before,
+.spaceBay::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  z-index: -1;
+  box-shadow:
+    inset -12px -14px 20px #141f8166,
+    inset 3px 8px 9px #e6ecff99,
+    0 0 26px #8cdbff66;
+}
+.spaceBay::before {
+  width: 11%;
+  aspect-ratio: 1;
+  right: 5%;
+  top: -10%;
+  background: linear-gradient(145deg, #ffca71, #f0649f 55%, #ec89b9 58%, #984baf);
+}
+.spaceBay::after {
+  width: 68%;
+  aspect-ratio: 1;
+  left: -28%;
+  bottom: -158%;
+  background: linear-gradient(35deg, #2287d7 78%, #20e2df 80%, #acf6ff 85%, #50e5ff);
+}
+.spaceDust,
+.roomTargets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.spaceDust i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d1f5ff;
+  box-shadow: 0 0 8px #acffef;
+  animation: twinkle 3s infinite;
+}
+.starCruiser {
+  display: block;
+  width: 100%;
+  max-height: min(40vh, 352px);
+  margin: auto;
+  filter: drop-shadow(0 10px 8px #0a134c44);
+}
+.spaceBay > .starCruiser {
+  width: min(94%, 104vh, 917px);
+  animation: cruise 5s ease-in-out infinite;
+}
+.shipFlying > .starCruiser {
+  animation: liftOff 4s ease-in-out both;
+}
+.deckWalk {
+  transition: transform 850ms cubic-bezier(0.22, 0.82, 0.4, 1);
+}
+.turbineBlast,
+.turbineIdle {
+  transform-origin: 100px center;
+  animation: burst 220ms infinite alternate;
+}
+.turbineIdle {
+  opacity: 0.7;
+  animation: idleJet 0.4s infinite alternate;
+}
+.coreSpin {
+  animation: spinCore 1.8s linear infinite;
+}
+.deckPet {
+  animation: deckBuddy 2.5s infinite ease-in-out;
+}
+.pet2 {
+  animation: hopBuddy 2s infinite;
+}
+.pet3 {
+  animation: wingBuddy 2.8s infinite;
+}
+@keyframes deckBuddy {
+  50% {
+    transform: rotate(6deg) translateY(-4px);
+  }
+}
+@keyframes hopBuddy {
+  45%,
+  75% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes wingBuddy {
+  50% {
+    transform: translate(2px, -8px) rotate(-6deg);
+  }
+}
+@keyframes spinCore {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cruise {
+  50% {
+    transform: translateY(-4px) rotate(-0.5deg);
+  }
+}
+@keyframes liftOff {
+  20% {
+    transform: rotate(-6deg);
+  }
+  49% {
+    transform: translate(105%, -70%) scale(0.45);
+  }
+  50% {
+    opacity: 0;
+  }
+  51% {
+    opacity: 0;
+    transform: translate(-90%, 30%) scale(0.4);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes burst {
+  to {
+    transform: scaleX(0.8);
+  }
+}
+@keyframes idleJet {
+  from {
+    transform: scaleX(0.55);
+  }
+  to {
+    transform: scaleX(0.36);
+  }
+}
+.findStar {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  z-index: 2;
+  filter: drop-shadow(0 0 6px #ffe551);
+  border-radius: 50%;
+}
+.findStar svg {
+  animation: deckBuddy 2.6s infinite;
+}
+.roomTargets {
+  max-width: min(94%, 104vh, 917px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1%;
+}
+.roomTargets button {
+  pointer-events: auto;
+  width: 23%;
+  height: 54%;
+  border-radius: 28px;
+}
+.roomTargets button:hover {
+  box-shadow:
+    inset 0 0 0 3px #ffffffab,
+    inset 0 0 26px #97f5ff73;
+}
+.roomTabs {
+  display: flex;
+  justify-content: center;
+  background: #142c67;
+  border-top: 1px solid #7dc4ff55;
+  padding: 0 5%;
+  gap: 2px;
+  color: #c5d9ff;
+}
+.roomTabs button {
+  padding: 12px 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  border-bottom: 4px solid transparent;
+}
+.roomTabs button[aria-pressed='true'] {
+  border-color: #46efdb;
+  background: #234795;
+  color: #fff;
+}
+.roomTabs small {
+  color: #91fff0;
+  font-size: 14px;
+}
+.roomTabs svg {
+  color: #ffda68;
+}
+.deckTalk {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #fff;
+  box-shadow: 0 3px 0 #c9def3;
+  border-radius: 21px;
+  margin: 16px 22px;
+  padding: 12px 18px;
+  min-height: 83px;
+  border: 1px solid #d3eafa;
+}
+.deckTalk > div {
+  flex: 1;
+}
+.deckTalk strong {
+  font-size: 20px;
+  line-height: 1.1;
+  color: #202f63;
+}
+.deckTalk small {
+  display: block;
+  margin-top: 3px;
+  color: #46577a;
+  font-size: 14px;
+}
+.crewPortrait {
+  width: 86px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.crewPortrait .pip {
+  width: 100%;
+}
+.shipTools {
+  margin: 0 22px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.shipTools button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(#8151df, #6334bd);
+  box-shadow:
+    0 4px #472392,
+    inset 0 2px #ffffff40;
+  text-align: left;
+  line-height: 1.15;
+  font-size: 17px;
+}
+.shipTools button:nth-child(2) {
+  background: linear-gradient(#1a9bab, #007887);
+  box-shadow: 0 4px #035773;
+}
+.shipTools button:nth-child(3) {
+  background: linear-gradient(#fa8544, #d84c28);
+  box-shadow: 0 4px #a13226;
+}
+.shipTools button:nth-child(4) {
+  background: linear-gradient(#2988ec, #1a60cb);
+  box-shadow: 0 4px #174c9f;
+}
+.shipTools small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: #ffffe9;
+}
+.deckExtras {
+  display: flex;
+  gap: 8px 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 12px 12px 6px;
+}
+.deckExtras button,
+.focusDrill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  min-height: 40px;
+  color: #22599d;
+}
+.focusDrill {
+  margin: 16px auto 0;
+  padding: 0 14px;
+  background: #fff4c7;
+  color: #7d411c;
+  border-radius: 15px;
+}
+.shipActivity {
+  padding: 18px 24px 26px;
+}
+.deckWorkshop,
+.practiceSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+.deckWorkshop > div {
+  min-width: 0;
+}
+.deckWorkshop .customPip {
+  background: linear-gradient(145deg, #edf2ff, #dff2ff);
+  border-radius: 26px;
+  padding: 18px 8px;
+}
+.deckWorkshop .customPip > .action {
+  margin: 22px auto 2px;
+  font-size: 0.9rem;
+}
+.customPip > button:first-child {
+  width: min(36%, 156px);
+  display: block;
+  margin: auto;
+}
+.customPip > span {
+  display: block;
+  font-size: 18px;
+  color: #393397;
+}
+.deckWorkshop .swatch {
+  width: 38px;
+  height: 38px;
+  border: 2px solid white;
+}
+.deckWorkshop [aria-pressed='true'] {
+  outline: 3px solid #1746a2;
+  outline-offset: 1px;
+}
+.deckWorkshop .row {
+  gap: 10px;
+  margin-top: 14px;
+}
+.deckWorkshop .action {
+  min-height: 40px;
+  padding: 6px 11px;
+}
+.workShip {
+  margin: 14px auto 0;
+  border-radius: 28px;
+  background: #22407c;
+}
+.petPick {
+  display: grid;
+  place-items: center;
+  padding: 8px 6px;
+  background: #e0eefc;
+  min-height: 92px;
+  border-radius: 18px;
+  flex: 1;
+  max-width: 98px;
+  min-width: 55px;
+  font-size: 14px;
+  line-height: 1.05;
+}
+.petPick:disabled {
+  filter: grayscale(0.8);
+}
+.petPick .deckPet {
+  width: 54px;
+  max-width: 100%;
+  height: 54px;
+}
+.petPick small {
+  display: flex;
+  align-items: center;
+}
+.practiceSteps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+.practiceSteps button {
+  position: relative;
+  border-radius: 15px;
+  background: #dfebff;
+  min-height: 44px;
+  width: 48px;
+  color: #25438b;
+  font-size: 19px;
+}
+.practiceSteps button[aria-current='step'] {
+  background: #5d39c5;
+  color: white;
+}
+.practiceSteps svg {
+  position: absolute;
+  right: 0;
+  top: -5px;
+  color: white;
+  background: #07855d;
+  border-radius: 50%;
+}
+.miniBoardWrap {
+  min-width: 0;
+  background: linear-gradient(135deg, #243586, #0587b9);
+  padding: 20px 12px;
+  border-radius: 25px;
+  color: white;
+  overflow: auto;
+}
+.miniBoard {
+  margin: 0 auto 12px;
+  display: grid;
+  gap: 4px;
+  min-width: min-content;
+}
+.miniCell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 26px;
+  border-radius: 15%;
+  background: linear-gradient(#fffdf0, #ffe8a1);
+  box-shadow: 0 3px #c58b41;
+  color: #166aa6;
+}
+.miniWall {
+  background: #243569;
+  box-shadow: none;
+}
+.miniTrace {
+  background: #6deedd;
+  box-shadow: 0 3px #129b98;
+}
+.miniGoal {
+  background: #fff49c;
+}
+.miniCell > svg {
+  width: 60%;
+  height: 60%;
+  grid-area: 1/1;
+}
+.miniCell .biko {
+  width: 70%;
+  height: 80%;
+  z-index: 1;
+}
+.miniArrow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  position: absolute;
+  z-index: 2;
+  color: #e75816;
+  top: -5%;
+  left: 30%;
+  width: 40%;
+  height: 110%;
+  font-size: clamp(12px, 2vw, 18px);
+  text-shadow: 0 1px 2px #fff;
+  line-height: 1;
+  pointer-events: none;
+}
+.miniGuess strong {
+  position: absolute;
+  border-radius: 50%;
+  color: white;
+  background: #db6438;
+  padding: 2px 6px;
+  right: 0;
+  top: 0;
+}
+.drillCode,
+.drillChoices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 14px 0 22px;
+}
+.robotChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #1476d5;
+  border-radius: 12px;
+  padding: 9px;
+  color: white;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.robotChip svg {
+  width: 22px;
+  height: 22px;
+}
+.robotChip.repeat {
+  background: #7843c5;
+}
+.badChip,
+.fixedChip {
+  outline: 4px solid #ff7355;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.fixedChip {
+  outline-color: #08be70;
+}
+.drillChoices button {
+  border-radius: 12px;
+  box-shadow: 0 4px #185397;
+}
+.drillChoices .robotChip {
+  min-height: 45px;
+}
+.drillChoices [aria-pressed='true'] {
+  opacity: 0.55;
+}
+.coachBubble {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  justify-content: center;
+  min-height: 86px;
+  color: #352880;
+}
+.coachBubble .pip {
+  width: 90px;
+  flex: none;
+}
+.teachRoom h3,
+.reviewRoom h3 {
+  margin: 14px 0;
+  font-size: 18px;
+}
+.reviewCode {
+  max-height: 40vh;
+  overflow: auto;
+}
+.reviewPlan {
+  list-style: none;
+  text-align: left;
+  padding: 0 0 0 10px;
+  margin: 6px;
+  border-left: 3px solid #a9c9e7;
+}
+.reviewPlan .robotChip {
+  margin: 3px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reviewPlan strong {
+  display: block;
+}
+.reviewRoom input {
+  width: 90%;
+  margin: 16px auto;
+  min-height: 32px;
+  accent-color: #6447c5;
+}
+.reviewRoom p {
+  margin: 12px auto;
+}
+.teachRoom .primary {
+  margin: 12px auto;
+}
+@media (max-width: 1320px) {
+  header .shipEntry .ship {
+    width: min(70%, 32px);
+    height: 84%;
+  }
+  header .shipEntry {
+    width: var(--bar);
+    padding: 0;
+  }
+  header .shipEntry span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .shipModal {
+    border-radius: 22px;
+  }
+  .shipHead {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .shipMeter {
+    min-width: 70px;
+    font-size: 14px;
+    padding: 5px 9px;
+    text-align: center;
+  }
+  .shipMeter span,
+  .roomTabs svg,
+  .deckTalk > .primary svg {
+    display: none;
+  }
+  .shipMeter > div {
+    min-width: 58px;
+  }
+  .roomTabs {
+    padding: 0;
+  }
+  .roomTabs button {
+    display: grid;
+    gap: 3px;
+    font-size: 14px;
+    padding: 8px 2px;
+  }
+  .roomTabs small {
+    font-size: 12px;
+  }
+  .deckTalk {
+    margin: 12px 9px 14px;
+    padding: 10px;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .deckTalk strong {
+    font-size: 16px;
+  }
+  .deckTalk small {
+    font-size: 12px;
+  }
+  .deckTalk > div {
+    min-width: min(152px, 60%);
+  }
+  .deckTalk > .primary {
+    flex: auto;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 15px;
+  }
+  .crewPortrait {
+    width: 58px;
+  }
+  .shipTools {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 10px;
+  }
+  .shipTools button {
+    padding: 10px 8px;
+    font-size: 15px;
+    gap: 6px;
+    border-radius: 15px;
+  }
+  .shipTools button > svg {
+    width: 22px;
+  }
+  .shipTools small {
+    font-size: 12px;
+  }
+  .deckExtras {
+    gap: 0 14px;
+  }
+  .deckExtras button {
+    font-size: 14px;
+  }
+  .deckExtras svg {
+    width: 18px;
+  }
+  .shipActivity {
+    padding: 12px;
+  }
+  .deckWorkshop,
+  .practiceSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .practiceSteps {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .practiceSteps button {
+    flex: 1;
+    min-height: 38px;
+  }
+  .coachBubble {
+    min-height: 58px;
+    font-size: 16px;
+  }
+  .coachBubble .pip {
+    width: 56px;
+  }
+  .shipEntry .ship {
+    width: 26px;
+    height: 31px;
+  }
+  .findStar svg {
+    width: 17px;
+  }
+  .spaceBay {
+    padding: 8px 0;
+  }
+  .findStar {
+    width: 32px;
+    height: 32px;
+    margin: -16px;
+  }
+  .drillChoices,
+  .drillCode {
+    gap: 9px;
+  }
+  .robotChip {
+    font-size: 14px;
+    padding: 8px;
+  }
+}
+@media (max-width: 540px) {
+  header .brand {
+    min-height: var(--bar);
+  }
+  header {
+    gap: 5px;
+  }
+  header .brand .biko {
+    display: none;
+  }
+  header .coin {
+    padding-right: 0.2em;
+  }
+  header .shipEntry {
+    min-width: 34px;
+    flex-shrink: 0;
+  }
+  header > .flex {
+    min-width: 0;
+  }
+  .below {
+    gap: 5px;
+  }
+  .below .pipLink {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 400px) {
+  header {
+    gap: 4px;
+  }
+  header .brand {
+    font-size: 19px;
+  }
+  header .coin {
+    font-size: 13px;
+    min-width: 30px;
+  }
+}
+@media (max-width: 350px) {
+  header .brand {
+    font-size: 16px;
+  }
+  header .coin {
+    font-size: 12px;
+    min-width: 24px;
+  }
+  header .map,
+  header .games,
+  header .shipEntry,
+  header .round {
+    min-width: 30px;
+    width: 30px;
+    height: 32px;
+  }
+}
+@media (max-height: 525px) and (orientation: landscape) {
+  .shipHead {
+    padding: 6px 12px;
+  }
+  .shipHeading {
+    font-size: 20px;
+  }
+  .roomTabs button {
+    padding: 6px 2px;
+  }
+  .deckTalk {
+    min-height: 60px;
+    margin: 8px 10px;
+    padding: 6px 12px;
+  }
+  .crewPortrait {
+    height: 46px;
+    width: 56px;
+  }
+}
+.visitor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  background: #e6f6ff;
+  border-radius: 18px;
+  padding: 10px;
+  margin: 10px 0;
+  text-align: left;
+}
+.visitor .worldFriend {
+  width: 65px;
+}
+.visitor div {
+  flex: 1;
+  min-width: 130px;
+}
+.visitor p {
+  font-size: 15px;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+.friendWing {
+  animation: friendFlap 0.65s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.islandFriend {
+  animation: sailFriend 5s ease-in-out infinite;
+}
+.falls {
+  animation: runningWater 1.2s linear infinite;
+}
+.showers {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.showers i {
+  position: absolute;
+  top: -20px;
+  height: 24px;
+  width: 3px;
+  border-radius: 10px;
+  background: #dbfbff80;
+  animation: shower 1.75s linear infinite;
+}
+@keyframes shower {
+  to {
+    transform: translate(-120px, 110vh) rotate(9deg);
+  }
+}
+@keyframes runningWater {
+  to {
+    stroke-dashoffset: -86;
+  }
+}
+@keyframes friendFlap {
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes sailFriend {
+  50% {
+    transform: translate(-38px, -8px) rotate(-4deg);
+  }
+}
+.voyageBuilder .row {
+  margin-block: 12px;
+}
+.orbit nav:has(button:nth-child(11)) {
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+}
+@container (max-width:620px) {
+  .orbit nav:has(button:nth-child(11)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .orbit nav button {
+    min-height: 36px;
+  }
+  .orbit .orbit-field {
+    max-height: 190px;
+  }
+  .orbit .orbit-feedback {
+    min-height: 32px;
+    font-size: 14px;
+  }
+  .orbit h3 {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .orbit p {
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+}

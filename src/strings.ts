@@ -2,13 +2,21 @@ import type { Lang, Local } from './types'
 export const pair = (en: string, ru: string): Local => ({ en, ru })
 const t = pair
 const strings = {
+  spaceship: t('My spaceship', 'Мой корабль'),
+  adventure: t('My adventure', 'Моё приключение'),
+  finishAdventure: t('Adventure complete!', 'Приключение пройдено!'),
+  pipSpeech: t('Pip’s voice', 'Голос Пипа'),
+  teach: t('Teach Pip', 'Научи Пипа'),
+  reviewRun: t('Review my run', 'Разбор шагов'),
+  predictStop: t('Predict the stop', 'Угадай клетку'),
+  partOwned: t('Part already installed', 'Деталь уже на месте'),
   pip: t('Pip', 'Пип'),
   companion: t('Pip, my robot helper', 'Пип, мой робот-помощник'),
   askPip: t('Pip · Check my plan', 'Пип · Проверь мой план'),
   askAgain: t('Ask Pip', 'Спросить Пипа'),
   askTip: t(
     'Tap Pip, the little flying robot, to check your plan. Pip lights up a tile and gives you a clue.',
-    'Нажми на летающего робота Пипа. Он проверит план, подсветит клетку и даст подсказку.',
+    'Нажми на Пипа. Пип проверит план, подсветит клетку и даст подсказку.',
   ),
   map: t('World map', 'Карта миров'),
   menu: t('Play modes', 'Режимы игры'),

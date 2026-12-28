@@ -8,6 +8,12 @@
 
 Each pilot has a separate draft and library in browser storage. Export important puzzles before clearing site data. Level files contain only the board and rules. Programs, progress and personal data stay out of the puzzle file.
 
+## Plan an adventure
+
+Save at least one board and expand **My adventure** below the library. Tap boards in the order you want to play them. Tap an entry in the second row to remove it. You can use a board more than once and include up to ten stages.
+
+Choose **Start adventure** and pass the device between players. After each victory, **Next mission** takes you to the following board. At the end, return to the editor. The order lasts for this play session. Your saved boards remain in the library. These adventures do not award story parts.
+
 ## Example puzzle
 
 ```json
