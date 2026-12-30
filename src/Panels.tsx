@@ -34,7 +34,8 @@ export function Modal({
     <dialog
       className={customHead ? 'shipModal' : undefined}
       ref={ref}
-      aria-label={title}
+      aria-label={customHead ? undefined : title}
+      aria-labelledby={customHead ? 'ship-heading' : undefined}
       onCancel={(e) => {
         e.preventDefault()
         close()

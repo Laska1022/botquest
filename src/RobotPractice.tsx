@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Board, Lang, Level, Program, State, Block, Pos } from './types'
 import { countBits, drills, remember, suggested, trialCode, type Crew } from './crew'
 import { initial, run, explain } from './engine'
+import { explainStop } from './engineMessages'
 import { Icon } from './Icon'
 import { Biko } from './Biko'
 import { LivePip } from './pip/LivePip'
@@ -303,7 +304,7 @@ export function FlightReview({
   if (last < 0 && result.error)
     return (
       <div className="reviewRoom">
-        <p role="status">{explain(result.error, lang)}</p>
+        <p role="status">{explainStop(result.error, lang, level, result)}</p>
         <div className="reviewCode">
           <Plan code={code} lang={lang} />
         </div>
@@ -379,7 +380,7 @@ export function FlightReview({
                 {translate(lang)('energy')} {state.energy} · {translate(lang)('counter')} {state.counter}
               </span>
             </div>
-            <p aria-live="polite">{cause && explain(cause, lang)}</p>
+            <p aria-live="polite">{cause && explainStop(cause, lang, level, result)}</p>
             <div className="row">
               {!reduce && last >= 0 && (
                 <button

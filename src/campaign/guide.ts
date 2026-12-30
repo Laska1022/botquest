@@ -1,6 +1,12 @@
 import type { Level, Local, Mode } from '../types'
 import { tr } from './recipes'
 
+const plural = new Intl.PluralRules('ru')
+export function blockCount(n: number) {
+  const form = plural.select(n)
+  return n + ' ' + (form === 'one' ? 'блок' : form === 'few' ? 'блока' : 'блоков')
+}
+
 type Stage = 'tutorial' | 'guided' | 'practice' | 'challenge' | 'review'
 const labels: Record<Stage, Local> = {
   tutorial: tr('New skill', 'Новый навык'),
@@ -48,7 +54,7 @@ function prediction(level: Level, mode: Mode, kind: Stage): Local {
       ? tr('Point to each turn before you start.', 'Покажи все повороты до старта.')
       : tr(
           `Can you finish in ${level.target} blocks or fewer?`,
-          `Справишься за ${level.target} блоков или меньше?`,
+          `Справишься за ${blockCount(level.target)} или меньше?`,
         )
   if (kind === 'review')
     return world === 10

@@ -94,7 +94,7 @@ export function total(p: Profile) {
     gems: entries.reduce((a, [, r]) => a + r.gems, 0),
   }
 }
-export const locale = (): Lang => (get('lang') === 'ru' ? 'ru' : 'en')
+export const locale = (): Lang => ((get('lang') ?? new URLSearchParams(globalThis.location?.search).get('lang')) === 'ru' ? 'ru' : 'en')
 export function file(name: string, content: string) {
   const a = document.createElement('a')
   a.download = name

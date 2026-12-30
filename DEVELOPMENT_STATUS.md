@@ -1,5 +1,15 @@
 # BotQuest development status
 
+## Local QA follow-up · 30 December 2026
+
+Playback and review use the same path-aware hint for stopping short, passing the goal and recharging on a station. Dialog names follow the visible headings. Board descriptions include tile positions. Local lint, level validation, build, 698 tests and 46 browser cases passed. Two extra browser runs verified the same guidance in both panels. No deployment.
+
+## Local QA follow-up · 29 December 2026
+
+Russian three-star targets and coaching use the same plural rules for block counts. A gallery language hint applies until the player saves a preference. Existing local settings retain priority.
+
+Lint, type checking, level validation, 696 unit tests, production build and 46 browser tests passed. Browser tests used local Chromium and an alternate port. The production entry point was also checked with both language hints and a stored preference. No deployment or change to saved programs.
+
 ## Implemented
 
 - [Play with Pip](docs/screenshots/observatory.png) opens a WebGL 2 character with independent gaze, hands, wings, antenna and voice-driven mouth poses. Players can throw a star to either hand, choose tricks, talk, select a personality, unlock friendship badges and follow a five-stage mystery. SVG and reduced-motion alternatives use the same controls.

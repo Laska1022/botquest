@@ -18,9 +18,11 @@ import { Editor, label, CommandIcon } from './Editor'
 import { tips } from './editorStrings'
 import { summary } from './EditorTools'
 import { Stars, Modal, WorldMap, Wardrobe, Report, StoryArt } from './Panels'
-import { initial, run, explain, size } from './engine'
+import { initial, run, size } from './engine'
+import { explainStop, describeTiles } from './engineMessages'
 import { guide as lesson, worlds } from './levels'
 import { translate, stories, type Key } from './strings'
+import { blockCount } from './campaign/guide'
 import { get, save, locale, load, total, modes, type Profile } from './progress'
 import { puzzle, coach, type Game } from './play'
 import type { Board, Lang, Level, Program, Result } from './types'
@@ -169,7 +171,8 @@ export function App() {
     ' ' +
     (level.goal.x + 1) +
     ' / ' +
-    (level.goal.y + 1)
+    (level.goal.y + 1) +
+    describeTiles(s.grid, lang)
   const extras = [
     (world === 9 || final) && !guardian && level.collectAll ? t('collect') : '',
     (world === 9 || final) && !guardian && level.activateAll ? t('activate') : '',
@@ -181,7 +184,7 @@ export function App() {
     .join(' · ')
   useEffect(() => {
     document.documentElement.lang = lang
-    save('lang', lang)
+
   }, [lang])
   // Persist rewards before a player can see the success screen and reload.
   useLayoutEffect(() => {
@@ -440,7 +443,7 @@ export function App() {
         : t(game)
   const rules = scored && (
     <div className="rules">
-      {[t('finish'), t('solo'), level.target + ' ' + t('blocks')].map((r, i) => (
+      {[t('finish'), t('solo'), lang === 'ru' ? blockCount(level.target) + ' или меньше' : level.target + ' ' + t('blocks')].map((r, i) => (
         <div key={i}>
           <Stars n={i + 1} />
           {r}
@@ -455,7 +458,7 @@ export function App() {
         ? label(active.op, lang) + ' ' + summary(active, lang) + ' · ' + tips[active.op][lang]
         : t(demo)
     : error
-      ? explain(error, lang)
+      ? explainStop(error, lang, level, pb!.result)
       : finished
         ? t('ready')
         : undefined
@@ -896,7 +899,7 @@ export function App() {
                     key={l}
                     lang={l}
                     className={'action ' + (l === lang ? 'primary' : '')}
-                    onClick={() => setLang(l)}
+                    onClick={() => { save('lang', l); setLang(l) }}
                   >
                     {l === 'en' ? 'English' : 'Русский'}
                   </button>

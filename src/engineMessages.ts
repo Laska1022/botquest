@@ -1,4 +1,4 @@
-import type { Lang } from './types'
+import type { Board, Lang, Result } from './types'
 
 const en = {
   wall: 'BIKO reached a wall. Which way could it turn?',
@@ -16,7 +16,7 @@ const en = {
   name: 'Give each function a different short name using English letters.',
   missing: 'Create a function with the same name before calling it.',
   counter: 'That number grew too big. Try fewer repeats.',
-  goal: 'BIKO stopped before the goal. Which step comes next?',
+  goal: 'Compare where BIKO stopped with the goal.',
   crystals: 'Collect the remaining crystals before finishing.',
   switches: 'Turn on the remaining switches before finishing.',
   count: 'Check the counter. Does it match the target?',
@@ -43,7 +43,7 @@ const ru: typeof en = {
   name: 'Дай каждой функции своё короткое имя из английских букв.',
   missing: 'Перед вызовом создай функцию с таким же именем.',
   counter: 'Число стало слишком большим. Попробуй меньше повторений.',
-  goal: 'БИКО ещё не у цели. Какой шаг добавить?',
+  goal: 'Сравни место остановки БИКО со звездой.',
   crystals: 'Собери оставшиеся кристаллы до финиша.',
   switches: 'Включи оставшиеся выключатели до финиша.',
   count: 'Проверь счётчик. В нём нужное число?',
@@ -60,4 +60,48 @@ export type Problem = keyof typeof en
 export function explain(error: string, lang: Lang = 'en'): string {
   const messages = lang === 'ru' ? ru : en
   return Object.hasOwn(messages, error) ? messages[error as Problem] : messages.program
+}
+
+export function explainStop(error: string, lang: Lang, board: Board, result: Result): string {
+  const ru = lang === 'ru'
+  const { state, frames } = result
+  if (error === 'energy' && state.energy === 0 && state.grid[state.y][state.x] === 'E' && board.allowed.includes('charge'))
+    return ru ? 'БИКО уже на станции. Добавь команду «Зарядиться» перед следующим шагом.' : 'BIKO is on the charger. Use Recharge before the next step.'
+  if (error !== 'goal') return explain(error, lang)
+  const { goal, start } = board
+  const passed = frames.some(({ state: f }) => f.x === goal.x && f.y === goal.y)
+  if (passed && (state.x !== goal.x || state.y !== goal.y))
+    return ru ? 'БИКО проехал звезду. Проверь команды после неё и убери лишний шаг.' : 'BIKO passed the star. Check the commands after it and remove the extra step.'
+  const dx = goal.x - state.x
+  const dy = goal.y - state.y
+  const forwardX = [0, 1, 0, -1][state.dir]
+  const forwardY = [-1, 0, 1, 0][state.dir]
+  const distance = dx * forwardX + dy * forwardY
+  const direct = dx === distance * forwardX && dy === distance * forwardY
+  if ((goal.x !== start.x || goal.y !== start.y) && direct && distance > 0 && state.energy >= distance &&
+      board.allowed.includes('move') && Array.from({ length: distance }, (_, i) =>
+        state.grid[state.y + (i + 1) * forwardY][state.x + (i + 1) * forwardX]
+      ).every(tile => tile !== '#' && tile !== 'D')) {
+    if (distance === 1)
+      return ru ? 'До звезды один шаг. Добавь «Вперёд».' : 'BIKO stopped before the goal. The star is one step ahead. Add Forward.'
+    return ru ? 'БИКО не доехал до звезды. Сколько шагов ещё нужно?' : 'BIKO stopped before the goal. How many more steps are needed?'
+  }
+  return explain(error, lang)
+}
+
+const tiles: Record<string, [string, string]> = {
+  '#': ['rock', 'камень'], C: ['crystal', 'кристалл'], D: ['closed door', 'закрытая дверь'],
+  E: ['charger', 'зарядка'], S: ['switch off', 'выключатель выключен'], s: ['switch on', 'выключатель включён'],
+}
+export function describeTiles(grid: string[], lang: Lang): string {
+  const ru = lang === 'ru'
+  const items: string[] = []
+  grid.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const entry = tiles[row[x]]
+      if (entry) items.push(entry[ru ? 1 : 0] + ' (' + (x + 1) + ', ' + (y + 1) + ')')
+    }
+  })
+  return '. ' + grid[0].length + ' × ' + grid.length +
+    (ru ? '. Столбец и строка от верхнего левого угла. ' : '. Column and row from the top left. ') + items.join('. ')
 }

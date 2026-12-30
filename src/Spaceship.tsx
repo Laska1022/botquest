@@ -286,7 +286,7 @@ export function Spaceship(props: Props) {
             <Icon name="back" />
           </button>
         )}
-        <h2 className="shipHeading" tabIndex={-1}>
+        <h2 id="ship-heading" className="shipHeading" tabIndex={-1}>
           {heading}
         </h2>
         {view === 'loft' && (
