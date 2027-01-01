@@ -30,6 +30,17 @@ export const builderText = {
   upload: t('Import JSON', 'Загрузить JSON'),
   download: t('Export JSON', 'Скачать JSON'),
   imported: t('Level loaded.', 'Уровень загружен.'),
+  conflict: t(
+    'Levels changed in another tab. Saving paused. Export this level, then reopen the editor.',
+    'Уровни изменены в другой вкладке. Сохранение приостановлено. Скачай уровень и снова открой редактор.',
+  ),
+  damaged: t(
+    'Some levels could not be read. The original is untouched. Check the recovered levels before saving.',
+    'Не удалось прочитать часть уровней. Оригинал сохранён. Проверь восстановленные уровни перед сохранением.',
+  ),
+  original: t('Download original', 'Скачать оригинал'),
+  previous: t('Download previous levels', 'Скачать предыдущие уровни'),
+  recover: t('Save recovered levels', 'Сохранить восстановленные уровни'),
   unavailable: t(
     'Could not save here. Export a file to keep your level.',
     'Не удалось сохранить. Скачай файл с уровнем.',

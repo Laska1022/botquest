@@ -9,6 +9,7 @@ import { explain, parseBoard } from './engine'
 import { builderText as txt } from './builderText'
 import { blank, brushes, loadLibrary, paint, resize, shares, type Brush } from './builderModel'
 import { AdventureBuilder } from './adventureBuilder'
+import { LocalSave, useSaveIssue } from './localSave'
 import './builder.css'
 
 type Props = {
@@ -55,14 +56,13 @@ const directions = ['north', 'east', 'south', 'west'] as const
 const arrows = ['↑', '→', '↓', '←']
 
 function StageEditor({ lang, onPlay, profile, onAdventure }: Props) {
-  const key = 'botquest.builder.' + profile
-  const [library, setLibrary] = useState(() => {
-    try {
-      return loadLibrary(localStorage.getItem(key))
-    } catch {
-      return loadLibrary(null)
-    }
-  })
+  const [source] = useState(
+    () => new LocalSave('botquest.builder.' + profile, () => loadLibrary(null), loadLibrary),
+  )
+  const issue = useSaveIssue(source)
+  const original = source.original
+  const previous = source.previous
+  const [library, setLibrary] = useState(source.initial)
   const { draft: b, saves } = library
   const [brush, setBrush] = useState<Brush>('#')
   const [message, setMessage] = useState<Message>()
@@ -75,11 +75,7 @@ function StageEditor({ lang, onPlay, profile, onAdventure }: Props) {
   function persist(next: typeof library, notice?: Message) {
     setLibrary(next)
     setMessage(notice)
-    try {
-      localStorage.setItem(key, JSON.stringify(next))
-    } catch {
-      setMessage('unavailable')
-    }
+    void source.write(next)
   }
   function replace(draft: Board, notice?: Message) {
     setHistory([...history.slice(-31), b])
@@ -259,7 +255,25 @@ function StageEditor({ lang, onPlay, profile, onAdventure }: Props) {
           {t('undo')}
         </button>
       </div>
-      <p role="status">{message === 'board' ? explain('board', lang) : message ? t(message) : t('hint')}</p>
+      <p role="status">
+        {issue
+          ? t(issue === 'storage' ? 'unavailable' : issue)
+          : message === 'board'
+            ? explain('board', lang)
+            : message
+              ? t(message)
+              : t('hint')}
+      </p>
+      {original != null && issue !== 'conflict' && (
+        <div className="builder-row">
+          <button className="builder-link" onClick={() => download('original-levels.json', original)}>
+            {t('original')}
+          </button>
+          <button className="action" onClick={() => void source.write(library, true)}>
+            {t('recover')}
+          </button>
+        </div>
+      )}
       <details>
         <summary>{t('settings')}</summary>
         <div className="builder-goals">
@@ -331,6 +345,11 @@ function StageEditor({ lang, onPlay, profile, onAdventure }: Props) {
         >
           {t('download')}
         </button>
+        {previous !== null && (
+          <button className="builder-link" onClick={() => download('previous-levels.json', previous)}>
+            {t('previous')}
+          </button>
+        )}
       </div>
       {saves.length > 0 && (
         <label>

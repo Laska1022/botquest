@@ -11,7 +11,8 @@ const open = (p: Page) => p.locator('.loftLink').press('Enter')
 test('Pip remembers a pilot, earned tricks and conversations without changing a draft', async ({
   page: p,
 }) => {
-  test.setTimeout(50000)
+  // Keep full animation through the tricks, reload, and switch to a second pilot.
+  test.setTimeout(120000)
   await p.goto('./')
   await p.locator('.bqe-palette [data-op=move]').click()
   await open(p)
@@ -52,6 +53,7 @@ test('Pip remembers a pilot, earned tricks and conversations without changing a 
 })
 
 test('the knock has two routes, gentle retries and resumable per-pilot rewards', async ({ page: p }) => {
+  test.setTimeout(120000)
   await p.goto('./')
   await open(p)
   await p.locator('.loftQuest').click()

@@ -1,5 +1,21 @@
 # BotQuest development status
 
+## Local review fixes · 1 January 2027
+
+This revision addresses the 11 findings from the 31 December review. Pilots and custom levels now check for changes in other tabs before saving. Recovery keeps readable entries and retains the original until the player chooses to save. Backup imports validate mission IDs and show a summary before replacement. A timer update after reopening a pilot no longer blocks another tab’s edits.
+
+Hints offer usable, unfinished programs and recognize winning routes. Undo and Redo preserve the one-star limit, including after a demonstration. Counter changes stay within ±9,999 and are announced during playback. Lessons only ask about charging when the board includes a charger. Pip’s buttons stay above the board and the advice actions have their own row on small screens.
+
+| Check | Result |
+| --- | --- |
+| Local checks on Linux | Node 24.22.3. Lint, TypeScript, 716 unit tests in 18 files, level validation, production build and portable build passed. |
+| Browser suites | All 60 scenarios passed in Chromium 156 (12.9 minutes) and Edge 159 (7.1 minutes), with no skips. Both runs used one worker and the suite’s normal motion settings. To allow for software rendering, the final launch test permits 60 seconds overall and 45 seconds for the dialog. The two longer Pip tests permit 120 seconds each. The companion tests check the visible canvas or SVG. |
+| Additional puzzle checks | 450 story and track combinations, 600 generated puzzles, 1,095 daily puzzles for 2027, 10 Guardians and 10 warm-ups passed. A pilot with 515 records and 480 programs reloaded unchanged. |
+| Additional production checks | In four trials with two tabs editing the same pilot simultaneously, the game preserved the first saved draft and warned the other tab. A separate case combined elapsed time with a new edit. All 1,200 simulated phone layouts for the opening missions and 56 layouts for the finale kept the board visible in English and Russian. |
+| Offline | The nested-site test passed in both browsers. With network access disabled, Playwright served just the portable HTML containing 97 embedded assets. Both browsers preserved scoring after hint insertion, Undo and reload, completed the custom counter puzzle and restored the Russian draft. |
+
+Cloud network rules blocked the Playwright Firefox and WebKit downloads. The managed browser blocked direct local-file navigation. Those paths and physical devices remain unverified for this revision. Vite reported a 648 kB script before gzip. The portable builder expects a single script. No deployment.
+
 ## Local QA follow-up · 30 December 2026
 
 Playback and review use the same path-aware hint for stopping short, passing the goal and recharging on a station. Dialog names follow the visible headings. Board descriptions include tile positions. Local lint, level validation, build, 698 tests and 46 browser cases passed. Two extra browser runs verified the same guidance in both panels. No deployment.
@@ -28,7 +44,7 @@ Lint, type checking, level validation, 696 unit tests, production build and 46 b
 - Four local pilots with stars, crystals, repair progress, customization, badges, reporting, printing and progress transfer.
 - Relative static build, offline cache, icons, manifest, optional single-file build and CI. The current GitHub Pages site serves the root of the `gh-pages` branch.
 
-## Local verification
+## Earlier local verification on Windows
 
 | Check | Result |
 | --- | --- |

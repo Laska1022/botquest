@@ -8,6 +8,8 @@
 
 Each pilot has a separate draft and library in browser storage. Export important puzzles before clearing site data. Level files contain only the board and rules. Programs, progress and personal data stay out of the puzzle file.
 
+If another tab changes the library, export your current level and reopen the editor to load the latest saved levels. If a local draft or level is damaged, the editor keeps the readable entries. Check them before choosing **Save recovered levels**. You can download the original library before recovery or use **Download previous levels** afterward. For sharing, use **Export JSON** for each individual puzzle.
+
 ## Plan an adventure
 
 Save at least one board and expand **My adventure** below the library. Tap boards in the order you want to play them. Tap an entry in the second row to remove it. You can use a board more than once and include up to ten stages.

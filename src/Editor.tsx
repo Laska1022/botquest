@@ -4,7 +4,18 @@ import { createPortal } from 'react-dom'
 import type { Block, Lang, Mode, Op, Program } from './types'
 import { size, explain } from './engine'
 import { checkProgram } from './validation'
-import { gap, split, blockAt, edit, newBlock, listAt, clone } from './editProgram'
+import {
+  gap,
+  split,
+  blockAt,
+  edit,
+  newBlock,
+  listAt,
+  clone,
+  commitDraft,
+  restoreDraft,
+  type History,
+} from './editProgram'
 import { CommandIcon, family } from './CommandIcon'
 import { BlockSettings, Tool, TapArt, summary, Popup } from './EditorTools'
 import type { RowAction } from './EditorTools'
@@ -16,8 +27,9 @@ import './editor.css'
 export { CommandIcon } from './CommandIcon'
 export { label, commandLabels } from './editorStrings'
 type Props = {
-  program: Program
-  onChange: (p: Program) => void
+  history: History
+  demo?: Program
+  onChange: (next: History) => void
   allowed: Op[]
   lang: Lang
   mode: Mode
@@ -35,7 +47,8 @@ export function Editor(props: Props) {
 }
 
 function Workspace({
-  program,
+  history,
+  demo,
   onChange,
   allowed,
   lang: l,
@@ -47,8 +60,8 @@ function Workspace({
   suggest,
   onEditing,
 }: Props) {
-  const [past, setPast] = useState<Program[]>([])
-  const [future, setFuture] = useState<Program[]>([])
+  const { past, current: draft, future } = history
+  const program = demo ?? draft.program
   const [anchor, setAnchor] = useState({ program, at: String(program.length) })
   const cursor = anchor.program === program ? anchor.at : String(program.length)
   const [menu, setMenu] = useState<string>()
@@ -117,23 +130,15 @@ function Workspace({
       return
     }
     setError('')
-    setPast((p) => [...p.slice(-99), program])
-    setFuture([])
     setAnchor({ program: next, at })
-    onChange(next)
+    onChange(commitDraft(history, next))
   }
   function restore(back: boolean) {
-    const list = back ? past : future
-    if (!list.length || editorLocked) return
-    const next = list[list.length - 1]
-    if (back) {
-      setPast(past.slice(0, -1))
-      setFuture([...future, program])
-    } else {
-      setFuture(future.slice(0, -1))
-      setPast([...past, program])
-    }
-    setAnchor({ program: next, at: String(next.length) })
+    if (editorLocked) return
+    const next = restoreDraft(history, back)
+    if (!next) return
+    const { program } = next.current
+    setAnchor({ program, at: String(program.length) })
     setError('')
     onChange(next)
   }

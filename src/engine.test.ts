@@ -129,6 +129,22 @@ if counter == 0:
     expect(playPy('step(2)').error).toBe('missing')
     expect(playPy('counter = 1', { goal: board.start, counterGoal: 2 }).error).toBe('count')
   })
+  it.each(['add', 'sub'] as const)(
+    'rejects %s overflow without changing the counter or error frame',
+    (op) => {
+      const boundary = op === 'add' ? 9999 : -9999
+      const result = play([
+        { op: 'repeat', n: 99, body: [{ op, n: 99 }] },
+        { op, n: 99 },
+        { op, n: 99 },
+        { op, n: 1 },
+      ])
+      expect(result.error).toBe('counter')
+      expect(result.state.counter).toBe(boundary)
+      expect(result.frames.at(-2)?.state.counter).toBe(boundary)
+      expect(result.frames.at(-1)).toMatchObject({ error: 'counter', state: { counter: boundary } })
+    },
+  )
   it('handles switch, station, door and low energy sensors', () => {
     const result = playPy(
       `if robot.on_switch():

@@ -15,7 +15,7 @@ Start with three **Forward** blocks, then tap **Run**. The orange arrow points w
 - Tap a command to insert it, or drag to a dotted insertion slot. Use **+** inside a loop or branch to fill it. Tap the block itself to change the count, sensors, name or value, or to move, duplicate or delete it. On small screens use the page arrows or tap the palette page number.
 - Keyboard users can Tab between controls. On a block, Shift + Up/Down moves it, Ctrl/Cmd + D duplicates it and Delete removes it. Ctrl/Cmd + Z undoes an edit.
 - Tap **Pip**, the yellow flying robot beside the mission, to check your plan. Pip predicts where BIKO will stop, highlights a tile and asks a question. You can check again after editing. Your blocks and star rating stay intact. Each check counts as a hint in the report. Use **Settings** to hide Pip or reduce motion.
-- **Hint** starts with a visual cue. More help is available on request. You can insert a partial solution or watch a guided solution without replacing your work. Demonstrations give no rewards.
+- **Hint** starts with a visual cue. If the plan already works, the coach invites you to run it. **Use these blocks** replaces your draft with a partial solution and limits that attempt to one star. Undo and Redo restore the blocks and their scoring limit together. Clearing the program lets you start fresh. Demonstrations preserve your edit history and give no rewards.
 - After repeated attempts, **Mini practice** offers a short exercise related to the current problem or the next command. For example, if a gate blocks BIKO, try opening a door with a switch on a smaller board. **Continue story** returns to your original program. Practice has its own hints and leaves story scores and attempts alone.
 - Completing a mission earns a star and unlocks the next mission in that world. Finish without inserting a hint for the second star and meet the block target for the third. The efficiency target is optional in Story. Open the star or crystal counter for robot colors, accessories, repairs and badges.
 - **World map** allows starting any of the ten worlds. **Play modes** includes Story, Free play, Level editor, Daily challenge, Practice, Debugging and Optimization. The daily puzzle uses your local date.
@@ -77,7 +77,11 @@ Story progress still covers 150 missions. Each track saves its guardian drafts s
 
 Four anonymous pilots share a device. Progress, awards, settings, story programs and level libraries use local storage. Story drafts are separate for each track. Completion carries across tracks. The report counts attempts and hint requests. Active time estimates seconds in a visible tab within 30 seconds of a key or pointer press. Recommendations use repeated attempts and hint usage.
 
-Use **Settings → Parent & teacher report → Export progress** to back up one pilot. Importing replaces the selected pilot after confirmation. Export custom puzzles separately from the [level editor](docs/CUSTOM_LEVELS.md). A different browser, origin or private session has separate storage. Clearing site data removes local saves and offline assets.
+Use **Settings → Parent & teacher report → Export progress** to back up one pilot. Import checks the file and shows the selected pilot, incoming track, completed missions and stars before you confirm. After replacement, **Export previous pilot** downloads the last backup for this slot. Export custom puzzles separately from the [level editor](docs/CUSTOM_LEVELS.md).
+
+If another tab saves the same pilot, saving pauses in the older tab. Export any edits you want to keep, then choose **Load saved pilot** to pick up the newer progress. If a local save is damaged, review the entries that could be recovered. **Download original** keeps a copy of the unreadable data. **Save recovered progress** backs up the original on the device before replacing it.
+
+Each browser, site address or private session can have separate storage. Clearing site data removes local saves, backups and offline assets.
 
 ## Development
 

@@ -48,8 +48,9 @@ export function readCrew(data: unknown, local = false): Crew {
   crew.friend = readFriend(source.friend, local)
   crew.island = readIsland(source.island, crew.friend, local)
   const checked = (n: unknown, max: number) => {
-    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > max) throw Error()
-    return n
+    if (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= max) return n
+    if (!local) throw Error()
+    return 0
   }
   const limits = {
     color: 4,
@@ -71,8 +72,9 @@ export function readCrew(data: unknown, local = false): Crew {
   if (crew.secrets !== 7) crew.trials &= 1023
   if (crew.buddy && !(crew.guardians & (1 << (crew.buddy - 1)))) crew.buddy = 0
   if ('practice' in source) {
-    if (!Array.isArray(source.practice) || source.practice.length !== 3) throw Error()
-    crew.practice = source.practice.map((n) => checked(n, 6))
+    if (Array.isArray(source.practice) && source.practice.length === 3) {
+      crew.practice = source.practice.map((n) => checked(n, 6))
+    } else if (!local) throw Error()
   }
   return crew
 }

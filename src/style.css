@@ -1133,6 +1133,12 @@ summary {
     height: 22px;
   }
 }
+@media (max-width: 380px) and (orientation: portrait) and (max-height: 670px) {
+  /* Leave room for the longest mission goals above the board. */
+  .game {
+    grid-template-rows: minmax(0, 1fr) 46dvh;
+  }
+}
 @media (max-height: 559px) and (orientation: landscape) {
   main {
     padding: 5px max(9px, env(safe-area-inset-right)) 11px max(9px, env(safe-area-inset-left));

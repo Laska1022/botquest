@@ -55,15 +55,27 @@ export function resize(board: Board, width: number, height: number): Board {
 }
 
 export type Library = { draft: Board; saves: Board[] }
-export function loadLibrary(raw: string | null): Library {
-  if (raw) {
+export function loadLibrary(raw: string | null, recover = true): Library {
+  const library: Library = { draft: blank(), saves: [] }
+  if (raw === null) return library
+  try {
+    const { draft, saves } = JSON.parse(raw)
+    const read = (value: unknown) => parseBoard(JSON.stringify(value))
     try {
-      const { draft, saves } = JSON.parse(raw)
-      const read = (value: unknown) => parseBoard(JSON.stringify(value))
-      if (Array.isArray(saves)) return { draft: read(draft), saves: saves.map(read) }
-    } catch {
-      /* Storage may have been edited or belong to an older version. */
+      library.draft = read(draft)
+    } catch (error) {
+      if (!recover) throw error
     }
+    if (!Array.isArray(saves)) throw Error()
+    for (const board of saves) {
+      try {
+        library.saves.push(read(board))
+      } catch (error) {
+        if (!recover) throw error
+      }
+    }
+  } catch (error) {
+    if (!recover) throw error
   }
-  return { draft: blank(), saves: [] }
+  return library
 }

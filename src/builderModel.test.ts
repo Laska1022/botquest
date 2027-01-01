@@ -29,4 +29,16 @@ describe('level builder', () => {
     expect(() => parseBoard(JSON.stringify({ ...blank(), required: ['unknown'] }))).toThrow()
     expect(() => parseBoard(JSON.stringify({ ...blank(), maxBlocks: 2000 }))).toThrow()
   })
+  it('recovers each board independently when a draft or sibling is damaged', () => {
+    const draft = { ...blank(), energy: 30 }
+    const saved = { ...blank(), energy: 14 }
+    const bad = { ...blank(), energy: -1 }
+    const saves = [saved, bad, blank()]
+    expect(loadLibrary(JSON.stringify({ draft, saves }))).toEqual({ draft, saves: [saved, blank()] })
+    expect(loadLibrary(JSON.stringify({ draft: bad, saves }))).toEqual({
+      draft: blank(),
+      saves: [saved, blank()],
+    })
+    expect(loadLibrary(JSON.stringify({ draft, saves: null }))).toEqual({ draft, saves: [] })
+  })
 })

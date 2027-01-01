@@ -9,10 +9,12 @@ import { readFileSync } from 'node:fs'
 test('old pilots retain every draft, even out-of-order repairs, with no duplicated parts', () => {
   const old = { ...fresh(), crew: undefined }
   old.programs['adventurer-1-1'] = [{ op: 'move' }]
-  for (const id of ['1-1', '10-15', '1-16', '1-0', '10-99', 'daily-1-20261228', 'practice-1-77']) {
-    old.records[id] = { attempts: 1, hints: 1, world: 1, gems: 1, stars: 2 }
+  for (const id of ['1-1', '10-15', 'daily-1-20261220', 'practice-1-77']) {
+    old.records[id] = { attempts: 1, hints: 1, world: id === '10-15' ? 10 : 1, gems: 1, stars: 2 }
   }
   const restored = readProfile(JSON.stringify(old))
+  // Even callers with unvalidated in-memory data cannot earn extra repairs.
+  for (const id of ['1-16', '1-0', '10-99']) restored.records[id] = old.records['1-1']
   expect(restored.crew).toEqual(newCrew())
   expect(restored.programs).toEqual(old.programs)
   expect(repairs(restored.records)).toEqual([1, 0, 1])

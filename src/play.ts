@@ -56,16 +56,46 @@ export function puzzle(
   const lv = generate(w, seed, mode)
   return { ...lv, id: game + '-' + w + '-' + seed, maxBlocks: game === 'optimize' ? lv.target : lv.maxBlocks }
 }
+function partialSolution(lv: Level): Program {
+  const { solution } = lv
+  const usable = (part: Program) => {
+    if (!part.length) return false
+    const { error } = run(lv, part)
+    return error && ['goal', 'crystals', 'switches', 'count', 'required'].includes(error)
+  }
+  const first = solution[0]
+  if (solution.length === 1 && first.body) {
+    if (first.op === 'repeat' && typeof first.n === 'number') {
+      // Guarded iterations can be no-ops after reaching the goal (4-1, 5-10).
+      for (let n = first.n - 1; n >= 1; n--) {
+        const part = [{ ...first, n }]
+        if (usable(part)) return part
+      }
+    }
+    // A truncated while/until body may never advance. Offer a single lap instead.
+    if (usable(first.body)) return first.body
+  }
+  for (let end = Math.floor(solution.length / 2); end > 0; end--) {
+    const part = solution.slice(0, end)
+    if (usable(part)) return part
+  }
+  return []
+}
+
 export function coach(lv: Level, code: Program) {
+  const learner = run(lv, code)
+  if (learner.win) return { focus: lv.goal, partial: [], solved: true, next: undefined }
+  const partial = partialSolution(lv)
   const a = run(lv, lv.solution).frames,
-    b = run(lv, code).frames
+    b = learner.frames
   let i = 0
   while (
-    i < a.length - 1 &&
+    i < a.length &&
     i < b.length &&
     !b[i].error &&
     JSON.stringify(a[i].state) === JSON.stringify(b[i].state) &&
-    a[i].block.op === b[i].block.op
+    a[i].block.op === b[i].block.op &&
+    (a[i].block.op !== 'repeat' || (a[i].block.n ?? 2) === (b[i].block.n ?? 2))
   )
     i++
   const remaining = a.slice(i)
@@ -73,14 +103,5 @@ export function coach(lv: Level, code: Program) {
     remaining.find((f) => ['collect', 'activate', 'charge'].includes(f.block.op))?.state ||
     remaining.find((f) => ['move', 'collect', 'activate', 'charge'].includes(f.block.op))?.state ||
     lv.goal
-  const first = lv.solution[0]
-  let partial = lv.solution.slice(0, Math.max(1, Math.floor(lv.solution.length / 2)))
-  if (lv.solution.length === 1 && first?.body) {
-    partial =
-      first.op === 'repeat' && typeof first.n === 'number' && first.n > 1
-        ? [{ ...first, n: first.n - 1 }]
-        : [{ ...first, body: first.body.slice(0, -1), else: undefined }]
-  }
-  while (partial.length && run(lv, partial).win) partial = partial.slice(0, -1)
-  return { focus, partial, next: a[i]?.block }
+  return { focus, partial, solved: false, next: a[i]?.block }
 }

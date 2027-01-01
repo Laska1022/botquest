@@ -97,16 +97,14 @@ function act(s: State, b: Board, op: Op, n: number): Problem | undefined {
       s.energy = b.energy
       break
     case 'set':
-      s.counter = n
-      break
     case 'add':
-      s.counter += n
+    case 'sub': {
+      const next = op === 'set' ? n : op === 'add' ? s.counter + n : s.counter - n
+      if (Math.abs(next) > 9999) return 'counter'
+      s.counter = next
       break
-    case 'sub':
-      s.counter -= n
-      break
+    }
   }
-  if (Math.abs(s.counter) > 9999) return 'counter'
 }
 
 function unmet(s: State, b: Board, used: Set<Op>): Problem | undefined {

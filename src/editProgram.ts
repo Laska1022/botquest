@@ -1,5 +1,32 @@
 import type { Op, Block, Program } from './types'
 
+type Draft = { program: Program; assisted: boolean }
+export type History = { past: Draft[]; current: Draft; future: Draft[] }
+
+export function startHistory(program: Program, assisted = false): History {
+  return { past: [], current: { program, assisted }, future: [] }
+}
+
+export function commitDraft(
+  history: History,
+  program: Program,
+  assisted = history.current.assisted,
+): History {
+  return {
+    past: [...history.past.slice(-99), history.current],
+    current: { program, assisted: program.length > 0 && assisted },
+    future: [],
+  }
+}
+
+export function restoreDraft({ past, current, future }: History, back: boolean): History | undefined {
+  const target = (back ? past : future).at(-1)
+  if (!target) return
+  return back
+    ? { past: past.slice(0, -1), current: target, future: [...future, current] }
+    : { past: [...past, current], current: target, future: future.slice(0, -1) }
+}
+
 // An insertion address names a gap. "2.body.0" is just inside the third block.
 // The same address can identify the block to the right of the gap.
 export function gap(path: string, index: number) {

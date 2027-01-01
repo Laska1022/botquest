@@ -6,6 +6,7 @@ import { adapt, campaign, worlds } from './levels'
 import type { Lang, Level } from './types'
 import { translate, type Key, stories } from './strings'
 import { type Profile, total, readProfile, file } from './progress'
+import type { LocalSave, SaveIssue } from './localSave'
 import { Ship, themes, tones } from './Scene'
 import { asset } from './asset'
 import { GuardianGate } from './GuardianAtlas'
@@ -213,12 +214,60 @@ export function Wardrobe({ lang: l, p, patch }: Props & { patch: (changes: Parti
     </>
   )
 }
+export function PilotWarning({
+  lang,
+  p,
+  slot,
+  source,
+  issue,
+  reload,
+}: Props & { slot: number; source: LocalSave<Profile>; issue: SaveIssue; reload: () => void }) {
+  const t = translate(lang)
+  const original = source.original
+  return (
+    <>
+      <p>{t(issue)}</p>
+      <div className="row">
+        <button className="action" onClick={() => file('pilot-' + (slot + 1) + '.json', JSON.stringify(p))}>
+          {t('export')}
+        </button>
+        {issue === 'conflict' ? (
+          <button
+            className="action"
+            onClick={() => {
+              if (confirm(t('discard'))) reload()
+            }}
+          >
+            {t('reloadPilot')}
+          </button>
+        ) : (
+          original != null && (
+            <>
+              <button className="action" onClick={() => file('original-pilot.json', original)}>
+                {t('original')}
+              </button>
+              <button className="action" onClick={() => void source.write(p, true)}>
+                {t('keepRecovered')}
+              </button>
+            </>
+          )
+        )}
+      </div>
+    </>
+  )
+}
+
 export function Report({
   lang: l,
   p,
   slot,
+  previous,
   restore,
-}: Props & { slot: number; restore: (p: Profile) => void }) {
+}: Props & {
+  slot: number
+  previous: string | null
+  restore: (p: Profile) => Promise<SaveIssue | undefined>
+}) {
   const t = translate(l),
     { done } = total(p)
   const [status, set] = useState<Key>()
@@ -310,6 +359,11 @@ export function Report({
         <button className="action" onClick={() => file('pilot-' + (slot + 1) + '.json', JSON.stringify(p))}>
           {t('export')}
         </button>
+        {previous !== null && (
+          <button className="action" onClick={() => file('previous-pilot-' + (slot + 1) + '.json', previous)}>
+            {t('previous')}
+          </button>
+        )}
         <label className="action import">
           {t('import')}
           <input
@@ -322,10 +376,14 @@ export function Report({
               try {
                 if (f.size > 4000000) throw Error()
                 const data = readProfile(await f.text())
-                if (confirm(t('confirm'))) {
-                  restore(data)
-                  set('saved')
-                }
+                if (!e.target.isConnected) return
+                const incoming = total(data)
+                const summary = [
+                  t('player') + ' ' + (slot + 1) + ' · ' + t(data.mode),
+                  t('completed') + ' ' + incoming.done + '/150 · ' + t('stars') + ' ' + incoming.stars,
+                  t('confirm'),
+                ]
+                if (confirm(summary.join('\n'))) set((await restore(data)) ?? 'saved')
               } catch {
                 set('bad')
               }

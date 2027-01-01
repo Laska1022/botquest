@@ -15,17 +15,19 @@ import { GuardianGate, GuardianWin } from './GuardianAtlas'
 import { guardians } from './guardians'
 import { pickWarmup } from './warmup'
 import { Editor, label, CommandIcon } from './Editor'
+import { commitDraft, startHistory, type History } from './editProgram'
 import { tips } from './editorStrings'
 import { summary } from './EditorTools'
-import { Stars, Modal, WorldMap, Wardrobe, Report, StoryArt } from './Panels'
+import { Stars, Modal, WorldMap, Wardrobe, Report, StoryArt, PilotWarning } from './Panels'
 import { initial, run, size } from './engine'
 import { explainStop, describeTiles } from './engineMessages'
 import { guide as lesson, worlds } from './levels'
 import { translate, stories, type Key } from './strings'
 import { blockCount } from './campaign/guide'
-import { get, save, locale, load, total, modes, type Profile } from './progress'
+import { get, save, locale, load, openPilot, total, modes, type Profile } from './progress'
+import { useSaveIssue } from './localSave'
 import { puzzle, coach, type Game } from './play'
-import type { Board, Lang, Level, Program, Result } from './types'
+import type { Board, Lang, Level, Result } from './types'
 import { play, unlockAudio } from './audio'
 import { Spaceship, roomNames, type Destination } from './Spaceship'
 import { remember, topic, type Crew } from './crew'
@@ -54,28 +56,32 @@ type Playback = {
 }
 const key = (p: Profile, l: Level) => p.mode + '-' + l.id
 const getCode = (p: Profile, l: Level) => p.programs[key(p, l)] ?? l.starter ?? []
-function slotId() {
-  return Math.min(3, Math.max(0, Number(get('slot')) || 0))
-}
 function boot() {
-  const player = load(slotId())
+  const id = Number(get('slot'))
+  const slot = Number.isInteger(id) && id >= 0 && id <= 3 ? id : 0
+  const source = openPilot(slot)
+  const player = source.initial
   const level = puzzle('story', player.mode, player.current)
-  return { player, level, program: getCode(player, level) }
+  return { slot, source, player, level, program: getCode(player, level) }
 }
 export function App() {
   const [start] = useState(boot),
-    [slot, setSlot] = useState(slotId),
+    [slot, setSlot] = useState(start.slot),
+    [source, setSource] = useState(start.source),
     [p, setP] = useState(start.player)
+  const saveIssue = useSaveIssue(source)
   const [lang, setLang] = useState(locale),
     t = translate(lang)
   const [level, setLevel] = useState(start.level),
     [game, setGame] = useState<Game>('story')
-  const [code, setCode] = useState<Program>(start.program),
+  const [history, setHistory] = useState(() =>
+      startHistory(start.program, !!start.player.assisted[key(start.player, start.level)]),
+    ),
     [session, setSession] = useState(0)
+  const { program: code, assisted } = history.current
   const [pb, setPb] = useState<Playback>()
   const [panel, open] = useState<Panel>(),
-    [hint, setHint] = useState(0),
-    [assisted, assist] = useState(!!start.player.assisted[key(start.player, start.level)])
+    [hint, setHint] = useState(0)
   const [icons, setIcons] = useState(get('icons') === '1'),
     [speed, setSpeed] = useState(1),
     [editing, setEditing] = useState(false)
@@ -95,8 +101,7 @@ export function App() {
   const [fromWin, returnToWin] = useState(false)
   const [newPart, foundPart] = useState(false)
   const [checking, setChecking] = useState(false)
-  const [storage, setStorage] = useState(true),
-    [earned, earn] = useState(0)
+  const [earned, earn] = useState(0)
   const lastActive = useRef(0)
   const { id, world, index, solution } = level,
     wi = world - 1
@@ -119,6 +124,7 @@ export function App() {
     error = finished && !demo && !(free && pb?.result.error === 'goal') && pb?.result.error
   const { stars, gems, done } = total(p)
   const coaching = useMemo(() => coach(level, code), [level, code])
+  const canInsert = hint === 4 && !coaching.solved && coaching.partial.length > 0
   const advice = useMemo(
     () => (companion && checking ? advise(level, code, lang) : undefined),
     [checking, companion, level, code, lang],
@@ -136,7 +142,6 @@ export function App() {
             : running || pb
               ? 'watch'
               : 'hello'
-  const guide = demo ? solution : code
   const mood: Mood =
     panel === 'win'
       ? 'celebrate'
@@ -157,6 +162,9 @@ export function App() {
                     : 'curious'
   const ms = Math.round((demo ? 1000 : 600) / speed)
   const objective = level.objective[lang]
+  const showCounter =
+    level.counterGoal !== undefined ||
+    level.allowed.some((op) => op === 'set' || op === 'add' || op === 'sub')
   const dir = t((['north', 'east', 'south', 'west'] as const)[s.dir])
   const stateText =
     t('here') +
@@ -172,6 +180,7 @@ export function App() {
     (level.goal.x + 1) +
     ' / ' +
     (level.goal.y + 1) +
+    (showCounter ? '. ' + t('counter') + ' ' + s.counter : '') +
     describeTiles(s.grid, lang)
   const extras = [
     (world === 9 || final) && !guardian && level.collectAll ? t('collect') : '',
@@ -184,13 +193,33 @@ export function App() {
     .join(' · ')
   useEffect(() => {
     document.documentElement.lang = lang
-
   }, [lang])
-  // Persist rewards before a player can see the success screen and reload.
   useLayoutEffect(() => {
     save('slot', String(slot))
-    setStorage(save('save' + slot, JSON.stringify(p)))
-  }, [p, slot])
+  }, [slot])
+  // Persist edits and rewards immediately. Batch timer-only changes instead of
+  // replacing the whole pilot once per second just because Settings is open.
+  const latest = useRef({ source, player: p })
+  useLayoutEffect(() => {
+    const previous = latest.current.player
+    latest.current = { source, player: p }
+    if (p === source.initial && !source.missing) return
+    if (
+      p.seconds !== previous.seconds &&
+      p.seconds % 15 !== 0 &&
+      (Object.keys(p) as (keyof Profile)[]).every((k) => k === 'seconds' || p[k] === previous[k])
+    )
+      return
+    void source.write(p)
+  }, [p, source])
+  useEffect(() => {
+    const flush = () => {
+      const { source, player } = latest.current
+      if (document.hidden && player !== source.initial) void source.write(player)
+    }
+    document.addEventListener('visibilitychange', flush)
+    return () => document.removeEventListener('visibilitychange', flush)
+  }, [])
   useEffect(() => {
     for (const [k, v] of Object.entries({ sound, clicks, reduce, icons, companion, speech }))
       save(k, v ? '1' : '0')
@@ -208,7 +237,7 @@ export function App() {
     window.addEventListener('click', tap)
     const timer = setInterval(() => {
       if (!document.hidden && Date.now() - lastActive.current < 30000)
-        setP((p) => ({ ...p, seconds: p.seconds + 1 }))
+        setP((p) => ({ ...p, seconds: Math.min(1e8, source.current(p).seconds + 1) }))
     }, 1000)
     return () => {
       clearInterval(timer)
@@ -216,7 +245,7 @@ export function App() {
       window.removeEventListener('keydown', use)
       window.removeEventListener('click', tap)
     }
-  }, [sound, clicks])
+  }, [sound, clicks, source])
   function patch(changes: Partial<Profile>) {
     setP((p) => ({ ...p, ...changes }))
   }
@@ -248,13 +277,19 @@ export function App() {
   function loadGame(g: Game, i = p.current, b?: Board, player = p, seed?: number) {
     setVoyage([])
     const l = puzzle(g, player.mode, i, b, seed)
-    setP({ ...player, current: g === 'story' ? i : player.current })
+    setP(g === 'story' && i !== player.current ? { ...player, current: i } : player)
     setGame(g)
     setLevel(l)
-    setCode(getCode(player, l))
+    setHistory(startHistory(getCode(player, l), g === 'story' && !!player.assisted[key(player, l)]))
     reset()
-    assist(g === 'story' && !!player.assisted[key(player, l)])
     setSession((n) => n + 1)
+  }
+  function selectPilot(i: number) {
+    if (i !== slot) void source.write(p)
+    const next = openPilot(i)
+    setSlot(i)
+    setSource(next)
+    loadGame('story', next.initial.current, undefined, next.initial)
   }
   function sail(route: Board[], i = 0, title?: string) {
     loadGame('custom', 0, route[i])
@@ -262,19 +297,15 @@ export function App() {
     setChapter(i)
     setVoyageTitle(title)
   }
-  function markAssistance(value: boolean) {
-    assist(value)
-    if (!main) return
-    const flags = { ...p.assisted }
-    if (value) flags[key(p, level)] = true
-    else delete flags[key(p, level)]
-    patch({ assisted: flags })
-  }
-  function change(program: Program) {
-    setCode(program)
+  function change(next: History) {
+    setHistory(next)
     reset()
-    if (!program.length && assisted) markAssistance(false)
-    if (main || guardian) patch({ programs: { ...p.programs, [key(p, level)]: program } })
+    if (!main && !guardian) return
+    const draftKey = key(p, level)
+    const flags = { ...p.assisted }
+    if (main && next.current.assisted) flags[draftKey] = true
+    else delete flags[draftKey]
+    patch({ assisted: flags, programs: { ...p.programs, [draftKey]: next.current.program } })
   }
   function stat(attempts: number, hints: number, value = 0) {
     if (!scored) return
@@ -353,7 +384,9 @@ export function App() {
     if (finished && auto) setPb(trace)
     else advance(trace, auto)
   }
-  useEffect(() => {
+  // Start timing the next frame before paint so a slow redraw doesn't add a
+  // second wait to every instruction in long programs.
+  useLayoutEffect(() => {
     if (!pb || panel || finished || pb.paused) return
     const last = pb.index >= pb.result.frames.length - 1
     if (!running && !last) return
@@ -443,7 +476,11 @@ export function App() {
         : t(game)
   const rules = scored && (
     <div className="rules">
-      {[t('finish'), t('solo'), lang === 'ru' ? blockCount(level.target) + ' или меньше' : level.target + ' ' + t('blocks')].map((r, i) => (
+      {[
+        t('finish'),
+        t('solo'),
+        lang === 'ru' ? blockCount(level.target) + ' или меньше' : level.target + ' ' + t('blocks'),
+      ].map((r, i) => (
         <div key={i}>
           <Stars n={i + 1} />
           {r}
@@ -664,48 +701,59 @@ export function App() {
                 })}
               </>
             )}
-            {advice && (
-              <button className="status pipLink" onClick={() => board('teach')}>
-                <Icon name="book" size={18} />
-                {t('teach')}
-              </button>
-            )}
-            {advice && !editing && !demo && code.length > 0 && (
-              <button className="status pipLink" onClick={() => board('predict')}>
-                <Icon name="practice" size={18} />
-                {t('predictStop')}
-              </button>
-            )}
+            {advice && button('book', () => board('teach'), 'teach', 'status pipLink', true)}
+            {advice &&
+              !editing &&
+              !demo &&
+              code.length > 0 &&
+              button('practice', () => board('predict'), 'predictStop', 'status pipLink', true)}
             {level.allowed.includes('charge') || level.energy < 15 ? (
               <span className="status">
                 <Icon name="bolt" />
                 {t('energy')} {s.energy}/{level.energy}
               </span>
             ) : null}
-            {level.allowed.includes('set') && (
+            {showCounter && (
               <span className="status">
                 {t('counter')} <b>{s.counter}</b>
               </span>
             )}
             {custom && button('edit', () => open('build'), 'build', 'chip', true)}
           </div>
-          {(feedback || hint > 0 || !storage) && (
+          {(feedback || hint > 0 || saveIssue) && (
             <div role="status" className="bubble">
-              {!storage && <p>{t('storage')}</p>}
+              {saveIssue && (
+                <PilotWarning
+                  lang={lang}
+                  p={p}
+                  slot={slot}
+                  source={source}
+                  issue={saveIssue}
+                  reload={() => selectPilot(slot)}
+                />
+              )}
               {hint ? (
                 <>
                   <span className="bubbleTitle">
                     <Icon name="hint" />
                     {t('hint')} {hint}/4
                   </span>
-                  <span>{level.hints[hint - 1]?.[lang]}</span>
+                  <span>
+                    {coaching.solved && hint >= 3
+                      ? companionMessages.ready[lang]
+                      : hint === 3 && !coaching.next
+                        ? t('checkEnding')
+                        : hint === 4 && !canInsert
+                          ? t('demoOnly')
+                          : level.hints[hint - 1]?.[lang]}
+                  </span>
                   {hint === 3 && coaching.next && (
                     <b className="sample">
                       <CommandIcon op={coaching.next.op} />
                       {label(coaching.next.op, lang)} {summary(coaching.next, lang)}
                     </b>
                   )}
-                  {hint === 4 && (
+                  {canInsert && (
                     <>
                       <div className="row">
                         {coaching.partial.map((b, i) => (
@@ -719,14 +767,11 @@ export function App() {
                     </>
                   )}
                   <div className="row">
-                    {hint === 4 && (
+                    {canInsert && (
                       <button
                         className="action"
                         disabled={editing}
-                        onClick={() => {
-                          change(coaching.partial)
-                          markAssistance(true)
-                        }}
+                        onClick={() => change(commitDraft(history, coaching.partial, true))}
                       >
                         {t('part')}
                       </button>
@@ -776,9 +821,9 @@ export function App() {
                 <button className="action" onClick={reset}>
                   {t('stop')}
                 </button>
-              ) : (
+              ) : hint || feedback ? (
                 button('close', () => (hint ? help(0) : reset()), 'close', 'closeBtn')
-              )}
+              ) : null}
             </div>
           )}
         </section>
@@ -800,7 +845,8 @@ export function App() {
               </div>
             ) : (
               <Editor
-                program={guide}
+                history={history}
+                demo={demo ? solution : undefined}
                 onChange={change}
                 mode={p.mode}
                 allowed={level.allowed}
@@ -899,7 +945,10 @@ export function App() {
                     key={l}
                     lang={l}
                     className={'action ' + (l === lang ? 'primary' : '')}
-                    onClick={() => { save('lang', l); setLang(l) }}
+                    onClick={() => {
+                      save('lang', l)
+                      setLang(l)
+                    }}
                   >
                     {l === 'en' ? 'English' : 'Русский'}
                   </button>
@@ -990,8 +1039,12 @@ export function App() {
             <Report
               slot={slot}
               lang={lang}
-              p={p}
-              restore={(data) => loadGame('story', data.current, undefined, data)}
+              p={source.current(p)}
+              previous={source.previous}
+              restore={async (data) => {
+                if (!(await source.write(data, true))) return source.status()
+                if (latest.current.source === source) loadGame('story', data.current, undefined, data)
+              }}
             />
           )}
           {panel === 'wardrobe' && <Wardrobe lang={lang} p={p} patch={patch} />}
@@ -1005,10 +1058,7 @@ export function App() {
                     <button
                       className={'action ' + (i === slot ? 'primary' : '')}
                       key={i}
-                      onClick={() => {
-                        setSlot(i)
-                        loadGame('story', player.current, undefined, player)
-                      }}
+                      onClick={() => (i === slot ? loadGame('story') : selectPilot(i))}
                     >
                       <Biko face paint={player.paint} />
                       {t('player')} {i + 1} · {total(player).done}/150

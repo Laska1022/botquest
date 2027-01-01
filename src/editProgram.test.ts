@@ -1,10 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { blockAt, edit, newBlock } from './editProgram'
+import { blockAt, edit, newBlock, startHistory, commitDraft, restoreDraft } from './editProgram'
 import { checkProgram } from './validation'
 import { ops, type Program } from './types'
 
 describe('visual programming editor', () => {
   const p: Program = [{ op: 'move' }, { op: 'if', body: [{ op: 'left' }], else: [] }]
+  it('keeps assistance and program together across edits, clear, undo and redo', () => {
+    const start = startHistory(p)
+    const hinted = commitDraft(start, [{ op: 'move' }], true)
+    const edited = commitDraft(hinted, p)
+    expect(edited.current.assisted).toBe(true)
+    const cleared = commitDraft(edited, [])
+    expect(cleared.current.assisted).toBe(false)
+    const back = restoreDraft(cleared, true)!
+    expect(back.current).toEqual(edited.current)
+    expect(restoreDraft(back, false)).toEqual(cleared)
+    const beforeHint = restoreDraft(hinted, true)!
+    expect(beforeHint.current).toEqual(start.current)
+    expect(restoreDraft(beforeHint, false)).toEqual(hinted)
+    expect(commitDraft(cleared, p).current.assisted).toBe(false)
+    expect(commitDraft(back, p).future).toHaveLength(0)
+  })
+  it('bounds history and starts each mission with empty undo and redo stacks', () => {
+    let history = startHistory(p, true)
+    for (let i = 0; i < 104; i++) history = commitDraft(history, p)
+    expect(history.past).toHaveLength(100)
+    expect(restoreDraft(startHistory([]), true)).toBeUndefined()
+    expect(restoreDraft(startHistory([]), false)).toBeUndefined()
+  })
   it('builds valid defaults for every palette item', () => {
     const all = ops.map((op) => newBlock(op, []))
     expect(checkProgram(all)).toBeUndefined()

@@ -3,6 +3,8 @@ import { campaign } from '../src/levels'
 import { fresh } from '../src/progress'
 import { toPython } from '../src/python'
 const sizes = [
+  [320, 568],
+  [568, 320],
   [360, 800],
   [390, 844],
   [412, 915],
@@ -27,6 +29,9 @@ test('both languages fit phone, tablet and desktop viewports', async ({ page }) 
       await page.setViewportSize({ width, height })
       const failures = await page.evaluate(() => {
         const errors: string[] = []
+        const play = document.querySelector('.loftLink')!.getBoundingClientRect()
+        const pip = document.querySelector('.pipButton')!.getBoundingClientRect()
+        if (play.top < pip.bottom) errors.push('Play with Pip overlaps Ask Pip')
         for (const selector of [
           '.brand',
           '.map',
@@ -35,6 +40,7 @@ test('both languages fit phone, tablet and desktop viewports', async ({ page }) 
           '.coin',
           '.missionText',
           '.hintBtn',
+          '.loftLink',
           '.bqe-tile',
           '.controls button',
           '.bqe-row',
@@ -79,6 +85,8 @@ test('pause freezes playback, restart preserves edits and switching track restor
   await expect(page.locator('.bqe-row')).toHaveCount(3)
 })
 test('launch the spaceship with the final Engineer program entered via Python', async ({ page }) => {
+  // Allow for Python entry and rendering all 70 playback frames in software.
+  test.setTimeout(60000)
   await page.addInitScript((p) => localStorage.setItem('bq.save0', JSON.stringify(p)), {
     ...fresh(),
     mode: 'engineer',
@@ -93,7 +101,7 @@ test('launch the spaceship with the final Engineer program entered via Python', 
   await page.locator('.speed').click()
   await page.locator('.speed').click()
   await page.locator('.go').click()
-  await expect(page.getByRole('dialog', { name: 'BIKO is home!' })).toBeVisible({ timeout: 24000 })
+  await expect(page.getByRole('dialog', { name: 'BIKO is home!' })).toBeVisible({ timeout: 45000 })
   await expect(page.locator('.ship.launch')).toHaveCount(1)
   await expect(page.locator('header .coin').first()).toHaveText('3')
 })

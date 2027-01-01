@@ -104,7 +104,7 @@ function prediction(level: Level, mode: Mode, kind: Stage): Local {
       if (index <= 3)
         return tr('Stand on a crystal. What can you do here?', 'Встань на кристалл. Что здесь можно сделать?')
       if (index <= 5) return tr('Activate a switch. What changed?', 'Включи кнопку. Что изменилось?')
-      if (index <= 8)
+      if (index <= 8 || !level.grid.some((row) => row.includes('E')))
         return tr('Face the door. Is BIKO ready to open it?', 'Встань перед дверью. Пора ли её открывать?')
       return tr('Watch the battery. When does it fill up?', 'Следи за батареей. Когда она наполняется?')
     case 3:

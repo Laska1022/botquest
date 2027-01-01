@@ -36,6 +36,48 @@ header .shipEntry {
   background: #3f3998;
   border: 2px solid #babaff;
 }
+.pipLink svg {
+  width: 18px;
+  height: 18px;
+}
+/* Keep advice actions in their own row instead of stacking them on the board. */
+@media (max-width: 630px), (max-width: 950px) and (orientation: landscape) {
+  .stage:has(.pipTalk) .below {
+    position: relative;
+    bottom: auto;
+    flex: none;
+    margin-bottom: 4px;
+  }
+  .stage:has(.pipTalk) .scene {
+    height: 130%;
+    top: -9%;
+  }
+  .below .pipLink {
+    min-width: 36px;
+    min-height: 32px;
+  }
+  .below:has(.status:not(.pipLink)) .pipLink span {
+    display: none;
+  }
+}
+@media (max-width: 380px), (max-width: 630px) and (orientation: landscape) {
+  .pipTalk .pipAdvice > svg {
+    display: none;
+  }
+  .pipTalk .pipAdvice {
+    font-size: 13px;
+  }
+  .stage:has(.pipTalk) .below,
+  .stage:has(.pipTalk) .below .status {
+    gap: 3px;
+  }
+  .stage:has(.pipTalk) .below .status {
+    padding-inline: 5px;
+  }
+  .stage:has(.pipTalk) .below .pipLink {
+    min-width: 32px;
+  }
+}
 .shipModal {
   max-width: min(96vw, 960px);
   max-height: 95dvh;
